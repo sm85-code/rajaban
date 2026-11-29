@@ -102,8 +102,10 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
     assertSameOrigin(request);
   }
 
-  const santriCicilan = path.match(/^\/api\/santri\/([0-9a-f-]{36})\/cicilan$/);
-  const santriId = path.match(/^\/api\/santri\/([0-9a-f-]{36})$/);
+  // New rows use crypto.randomUUID(); migration 0002 seeded santri as seed-01 .. seed-26.
+  const santriIdPattern = "([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|seed-\\d+)";
+  const santriCicilan = path.match(new RegExp(`^/api/santri/${santriIdPattern}/cicilan$`));
+  const santriId = path.match(new RegExp(`^/api/santri/${santriIdPattern}$`));
   const cicilanId = path.match(/^\/api\/cicilan\/([0-9a-f-]{36})$/);
   const penggunaId = path.match(/^\/api\/pengguna\/([0-9a-f-]{36})$/);
 
