@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Libre_Baskerville, Source_Sans_3 } from "next/font/google";
 import { Shell } from "@/components/Shell";
 import "./globals.css";
+import "./visual-refinement.css";
 
 const display = Libre_Baskerville({
   subsets: ["latin"],
