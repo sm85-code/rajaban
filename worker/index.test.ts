@@ -18,7 +18,8 @@ async function request(path: string, method: string, body?: Record<string, unkno
     },
   };
   if (body) init.body = JSON.stringify(body);
-  const response = await worker.fetch(new Request(`${ORIGIN}${path}`, init), env);
+  const fetchWorker = worker.fetch as unknown as (request: Request, bindings: typeof env) => Promise<Response>;
+  const response = await fetchWorker(new Request(`${ORIGIN}${path}`, init), env);
   return { status: response.status, body: (await response.json()) as { error?: string } };
 }
 
