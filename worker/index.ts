@@ -1,0 +1,532 @@
+import { hitungIuran, type JenisKelamin } from "../lib/iuran";
+import { hashPassword, verifyPassword } from "../lib/password";
+import {
+  canEditKhataman,
+  parseDisplayName,
+  parseJenisKelamin,
+  parseJumlah,
+  parseNama,
+  parsePassword,
+  parseRole,
+  parseTanggal,
+  parseTingkat,
+  parseUsername,
+  type Role,
+  type Tingkat,
+} from "../lib/validate";
+
+const SESSION_COOKIE = "rajaban_session";
+const SESSION_SECONDS = 60 * 60 * 24 * 14;
+const LOGIN_WINDOW_SECONDS = 60 * 15;
+const LOGIN_LIMIT_USER = 8;
+const LOGIN_LIMIT_IP = 30;
+
+type Env = {
+  DB: D1Database;
+  ASSETS: Fetcher;
+};
+
+type UserRow = {
+  id: string;
+  username: string;
+  display_name: string;
+  role: Role;
+  password_hash?: string;
+};
+
+class HttpError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+export default {
+  async fetch(request, env): Promise<Response> {
+    const url = new URL(request.url);
+    const started = Date.now();
+    try {
+      if (!url.pathname.startsWith("/api/")) {
+        return env.ASSETS.fetch(request);
+      }
+      const response = await handleApi(request, env, url);
+      logRequest(request, url, response.status, started);
+      return response;
+    } catch (error) {
+      const status = error instanceof HttpError ? error.status : 500;
+      const message = error instanceof HttpError ? error.message : "Terjadi kesalahan. Silakan coba lagi.";
+      if (!(error instanceof HttpError)) {
+        console.error(
+          JSON.stringify({
+            message: "request failed",
+            path: url.pathname,
+            error: error instanceof Error ? error.message : String(error),
+          }),
+        );
+      }
+      logRequest(request, url, status, started);
+      return json({ error: message }, status);
+    }
+  },
+} satisfies ExportedHandler<Env>;
+
+function logRequest(request: Request, url: URL, status: number, started: number): void {
+  console.log(
+    JSON.stringify({
+      message: "request",
+      method: request.method,
+      path: url.pathname,
+      status,
+      ms: Date.now() - started,
+    }),
+  );
+}
+
+async function handleApi(request: Request, env: Env, url: URL): Promise<Response> {
+  const path = url.pathname.replace(/\/+$/, "") || "/";
+  const method = request.method.toUpperCase();
+
+  if (method === "GET" && path === "/api/saya") return json({ user: await publicUser(request, env) });
+  if (method === "POST" && path === "/api/masuk") return login(request, env);
+  if (method === "POST" && path === "/api/keluar") return logout(request, env);
+  if (method === "GET" && path === "/api/santri") return json({ items: await listSantri(env) });
+
+  if (path.startsWith("/api/santri") || path.startsWith("/api/cicilan") || path.startsWith("/api/pengguna")) {
+    assertSameOrigin(request);
+  }
+
+  const santriCicilan = path.match(/^\/api\/santri\/([0-9a-f-]{36})\/cicilan$/);
+  const santriId = path.match(/^\/api\/santri\/([0-9a-f-]{36})$/);
+  const cicilanId = path.match(/^\/api\/cicilan\/([0-9a-f-]{36})$/);
+  const penggunaId = path.match(/^\/api\/pengguna\/([0-9a-f-]{36})$/);
+
+  if (method === "POST" && path === "/api/santri") return createSantri(request, env);
+  if (santriId && method === "PATCH") return updateSantri(request, env, santriId[1]);
+  if (santriId && method === "DELETE") return deleteSantri(request, env, santriId[1]);
+  if (santriCicilan && method === "POST") return createCicilan(request, env, santriCicilan[1]);
+  if (cicilanId && method === "PATCH") return updateCicilan(request, env, cicilanId[1]);
+  if (cicilanId && method === "DELETE") return deleteCicilan(request, env, cicilanId[1]);
+
+  if (method === "GET" && path === "/api/pengguna") return listUsers(request, env);
+  if (method === "POST" && path === "/api/pengguna") return createUser(request, env);
+  if (penggunaId && method === "PATCH") return updateUser(request, env, penggunaId[1]);
+  if (penggunaId && method === "DELETE") return deleteUser(request, env, penggunaId[1]);
+
+  throw new HttpError(404, "Tidak ditemukan.");
+}
+
+async function listSantri(env: Env) {
+  const santri = await env.DB.prepare(
+    "SELECT id, nama, jenis_kelamin, tingkat FROM santri ORDER BY nama COLLATE NOCASE, id",
+  ).all<{ id: string; nama: string; jenis_kelamin: JenisKelamin; tingkat: Tingkat }>();
+  const cicilan = await env.DB.prepare(
+    "SELECT id, santri_id, tanggal, jumlah FROM cicilan ORDER BY tanggal, created_at, id",
+  ).all<{ id: string; santri_id: string; tanggal: string; jumlah: number }>();
+  const bySantri = new Map<string, { id: string; tanggal: string; jumlah: number }[]>();
+  for (const row of cicilan.results) {
+    const list = bySantri.get(row.santri_id) ?? [];
+    list.push({ id: row.id, tanggal: row.tanggal, jumlah: row.jumlah });
+    bySantri.set(row.santri_id, list);
+  }
+  return santri.results.map((row) => {
+    const payments = bySantri.get(row.id) ?? [];
+    const hasil = hitungIuran(
+      row.jenis_kelamin,
+      payments.map((item) => item.jumlah),
+    );
+    return {
+      id: row.id,
+      nama: row.nama,
+      jenisKelamin: row.jenis_kelamin,
+      tingkat: row.tingkat,
+      bayar: hasil.bayar,
+      sisa: hasil.sisa,
+      keterangan: hasil.keterangan,
+      cicilan: payments,
+    };
+  });
+}
+
+async function createSantri(request: Request, env: Env): Promise<Response> {
+  await requireEditor(request, env);
+  const body = await readJson(request);
+  const record = santriInput(body);
+  const id = crypto.randomUUID();
+  await env.DB.prepare(
+    "INSERT INTO santri (id, nama, jenis_kelamin, tingkat, created_at) VALUES (?, ?, ?, ?, ?)",
+  )
+    .bind(id, record.nama, record.jenisKelamin, record.tingkat, now())
+    .run();
+  return json({ ok: true, id }, 201);
+}
+
+async function updateSantri(request: Request, env: Env, id: string): Promise<Response> {
+  await requireEditor(request, env);
+  await assertSantri(env, id);
+  const record = santriInput(await readJson(request));
+  await env.DB.prepare("UPDATE santri SET nama = ?, jenis_kelamin = ?, tingkat = ? WHERE id = ?")
+    .bind(record.nama, record.jenisKelamin, record.tingkat, id)
+    .run();
+  return json({ ok: true });
+}
+
+async function deleteSantri(request: Request, env: Env, id: string): Promise<Response> {
+  await requireEditor(request, env);
+  await assertSantri(env, id);
+  await env.DB.prepare("DELETE FROM santri WHERE id = ?").bind(id).run();
+  return json({ ok: true });
+}
+
+async function createCicilan(request: Request, env: Env, santriId: string): Promise<Response> {
+  await requireEditor(request, env);
+  await assertSantri(env, santriId);
+  const payment = cicilanInput(await readJson(request));
+  const id = crypto.randomUUID();
+  await env.DB.prepare(
+    "INSERT INTO cicilan (id, santri_id, tanggal, jumlah, created_at) VALUES (?, ?, ?, ?, ?)",
+  )
+    .bind(id, santriId, payment.tanggal, payment.jumlah, now())
+    .run();
+  return json({ ok: true, id }, 201);
+}
+
+async function updateCicilan(request: Request, env: Env, id: string): Promise<Response> {
+  await requireEditor(request, env);
+  await assertCicilan(env, id);
+  const payment = cicilanInput(await readJson(request));
+  await env.DB.prepare("UPDATE cicilan SET tanggal = ?, jumlah = ? WHERE id = ?")
+    .bind(payment.tanggal, payment.jumlah, id)
+    .run();
+  return json({ ok: true });
+}
+
+async function deleteCicilan(request: Request, env: Env, id: string): Promise<Response> {
+  await requireEditor(request, env);
+  await assertCicilan(env, id);
+  await env.DB.prepare("DELETE FROM cicilan WHERE id = ?").bind(id).run();
+  return json({ ok: true });
+}
+
+function santriInput(body: unknown): { nama: string; jenisKelamin: JenisKelamin; tingkat: Tingkat } {
+  const record = asRecord(body);
+  const nama = parseNama(record.nama);
+  const jenisKelamin = parseJenisKelamin(record.jenisKelamin);
+  const tingkat = parseTingkat(record.tingkat);
+  if (!nama) throw new HttpError(400, "Nama wajib diisi.");
+  if (!jenisKelamin) throw new HttpError(400, "Pilih L atau P.");
+  if (!tingkat) throw new HttpError(400, "Pilih tingkat.");
+  return { nama, jenisKelamin, tingkat };
+}
+
+function cicilanInput(body: unknown): { tanggal: string; jumlah: number } {
+  const record = asRecord(body);
+  const tanggal = parseTanggal(record.tanggal);
+  const jumlah = parseJumlah(record.jumlah);
+  if (!tanggal) throw new HttpError(400, "Tanggal transaksi tidak valid.");
+  if (jumlah == null) throw new HttpError(400, "Jumlah cicilan harus lebih dari nol.");
+  return { tanggal, jumlah };
+}
+
+async function assertSantri(env: Env, id: string): Promise<void> {
+  const row = await env.DB.prepare("SELECT id FROM santri WHERE id = ?").bind(id).first();
+  if (!row) throw new HttpError(404, "Santri tidak ditemukan.");
+}
+
+async function assertCicilan(env: Env, id: string): Promise<void> {
+  const row = await env.DB.prepare("SELECT id FROM cicilan WHERE id = ?").bind(id).first();
+  if (!row) throw new HttpError(404, "Cicilan tidak ditemukan.");
+}
+
+async function listUsers(request: Request, env: Env): Promise<Response> {
+  await requireAdmin(request, env);
+  const rows = await env.DB.prepare(
+    "SELECT id, username, display_name, role FROM users ORDER BY display_name COLLATE NOCASE, username",
+  ).all<UserRow>();
+  return json({
+    items: rows.results.map((row) => ({
+      id: row.id,
+      username: row.username,
+      displayName: row.display_name,
+      role: row.role,
+    })),
+  });
+}
+
+async function createUser(request: Request, env: Env): Promise<Response> {
+  await requireAdmin(request, env);
+  const input = await userInput(await readJson(request), true);
+  if (!input.password) throw new HttpError(400, "Kata sandi minimal 8 karakter.");
+  const id = crypto.randomUUID();
+  try {
+    await env.DB.prepare(
+      "INSERT INTO users (id, username, password_hash, display_name, role, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+    )
+      .bind(id, input.username, await hashPassword(input.password), input.displayName, input.role, now())
+      .run();
+  } catch (error) {
+    if (isUniqueError(error)) throw new HttpError(409, "Nama pengguna sudah dipakai.");
+    throw error;
+  }
+  return json({ ok: true, id }, 201);
+}
+
+async function updateUser(request: Request, env: Env, id: string): Promise<Response> {
+  const actor = await requireAdmin(request, env);
+  const existing = await env.DB.prepare(
+    "SELECT id, username, display_name, role FROM users WHERE id = ?",
+  )
+    .bind(id)
+    .first<UserRow>();
+  if (!existing) throw new HttpError(404, "Pengguna tidak ditemukan.");
+  const input = await userInput(await readJson(request), false);
+  if (existing.role === "admin" && input.role !== "admin") {
+    await assertNotLastAdmin(env);
+  }
+  try {
+    if (input.password) {
+      await env.DB.prepare(
+        "UPDATE users SET username = ?, display_name = ?, role = ?, password_hash = ? WHERE id = ?",
+      )
+        .bind(input.username, input.displayName, input.role, await hashPassword(input.password), id)
+        .run();
+    } else {
+      await env.DB.prepare("UPDATE users SET username = ?, display_name = ?, role = ? WHERE id = ?")
+        .bind(input.username, input.displayName, input.role, id)
+        .run();
+    }
+  } catch (error) {
+    if (isUniqueError(error)) throw new HttpError(409, "Nama pengguna sudah dipakai.");
+    throw error;
+  }
+  if (actor.id === id && input.role !== actor.role) {
+    return json({ ok: true, user: { id, username: input.username, displayName: input.displayName, role: input.role } });
+  }
+  return json({ ok: true });
+}
+
+async function deleteUser(request: Request, env: Env, id: string): Promise<Response> {
+  const actor = await requireAdmin(request, env);
+  if (actor.id === id) throw new HttpError(400, "Tidak dapat menghapus akun yang sedang dipakai.");
+  const existing = await env.DB.prepare("SELECT id, role FROM users WHERE id = ?").bind(id).first<UserRow>();
+  if (!existing) throw new HttpError(404, "Pengguna tidak ditemukan.");
+  if (existing.role === "admin") await assertNotLastAdmin(env);
+  await env.DB.prepare("DELETE FROM users WHERE id = ?").bind(id).run();
+  return json({ ok: true });
+}
+
+async function userInput(body: unknown, creating: boolean) {
+  const record = asRecord(body);
+  const username = parseUsername(record.username);
+  const displayName = parseDisplayName(record.displayName);
+  const role = parseRole(record.role);
+  const passwordText = record.password;
+  if (!username) throw new HttpError(400, "Nama pengguna 3–32 karakter: huruf, angka, titik, atau garis bawah.");
+  if (!displayName) throw new HttpError(400, "Nama tampilan wajib diisi.");
+  if (!role) throw new HttpError(400, "Pilih peran.");
+  let password: string | null = null;
+  if (typeof passwordText === "string" && passwordText.length > 0) {
+    password = parsePassword(passwordText);
+    if (!password) throw new HttpError(400, "Kata sandi minimal 8 karakter.");
+  } else if (creating) {
+    throw new HttpError(400, "Kata sandi minimal 8 karakter.");
+  }
+  return { username, displayName, role, password };
+}
+
+async function assertNotLastAdmin(env: Env): Promise<void> {
+  const row = await env.DB.prepare("SELECT COUNT(*) AS n FROM users WHERE role = 'admin'").first<{ n: number }>();
+  if (Number(row?.n ?? 0) <= 1) throw new HttpError(400, "Tidak dapat menghapus atau menurunkan admin terakhir.");
+}
+
+async function login(request: Request, env: Env): Promise<Response> {
+  assertSameOrigin(request);
+  const body = asRecord(await readJson(request));
+  const username = parseUsername(body.username) ?? "";
+  const password = typeof body.password === "string" ? body.password : "";
+  if (password.length > 72) throw new HttpError(401, "Nama pengguna atau kata sandi salah.");
+  const ip = request.headers.get("CF-Connecting-IP") ?? "local";
+  const current = now();
+  await env.DB.prepare("DELETE FROM login_attempts WHERE created_at < ?")
+    .bind(current - 60 * 60 * 24)
+    .run();
+  if (username) {
+    const byUser = await env.DB.prepare(
+      "SELECT COUNT(*) AS n FROM login_attempts WHERE username = ? AND created_at > ?",
+    )
+      .bind(username, current - LOGIN_WINDOW_SECONDS)
+      .first<{ n: number }>();
+    const byIp = await env.DB.prepare(
+      "SELECT COUNT(*) AS n FROM login_attempts WHERE ip = ? AND created_at > ?",
+    )
+      .bind(ip, current - LOGIN_WINDOW_SECONDS)
+      .first<{ n: number }>();
+    if (Number(byUser?.n ?? 0) >= LOGIN_LIMIT_USER || Number(byIp?.n ?? 0) >= LOGIN_LIMIT_IP) {
+      throw new HttpError(429, "Terlalu banyak percobaan. Coba lagi nanti.");
+    }
+  }
+  const user = username
+    ? await env.DB.prepare(
+        "SELECT id, username, display_name, role, password_hash FROM users WHERE username = ?",
+      )
+        .bind(username)
+        .first<UserRow>()
+    : null;
+  const valid = user?.password_hash ? await verifyPassword(password, user.password_hash) : await burnHash(password);
+  if (!user || !valid) {
+    if (username) {
+      await env.DB.prepare("INSERT INTO login_attempts (username, ip, created_at) VALUES (?, ?, ?)")
+        .bind(username, ip, current)
+        .run();
+    }
+    throw new HttpError(401, "Nama pengguna atau kata sandi salah.");
+  }
+  await env.DB.prepare("DELETE FROM login_attempts WHERE username = ?").bind(username).run();
+  const token = newToken();
+  const tokenHash = await sha256Hex(token);
+  const sessionId = crypto.randomUUID();
+  await env.DB.prepare("DELETE FROM sessions WHERE user_id = ? AND expires_at <= ?").bind(user.id, current).run();
+  await env.DB.prepare(
+    "INSERT INTO sessions (id, user_id, token_hash, expires_at, created_at) VALUES (?, ?, ?, ?, ?)",
+  )
+    .bind(sessionId, user.id, tokenHash, current + SESSION_SECONDS, current)
+    .run();
+  return json(
+    { user: toPublic(user) },
+    200,
+    sessionCookie(token, request, SESSION_SECONDS),
+  );
+}
+
+async function logout(request: Request, env: Env): Promise<Response> {
+  assertSameOrigin(request);
+  const token = readCookie(request, SESSION_COOKIE);
+  if (token) {
+    await env.DB.prepare("DELETE FROM sessions WHERE token_hash = ?").bind(await sha256Hex(token)).run();
+  }
+  return json({ ok: true }, 200, sessionCookie("", request, 0));
+}
+
+async function burnHash(password: string): Promise<false> {
+  await hashPassword(password || "kosong");
+  return false;
+}
+
+async function requireEditor(request: Request, env: Env): Promise<UserRow> {
+  const user = await currentUser(request, env);
+  if (!user) throw new HttpError(401, "Masuk terlebih dahulu.");
+  if (!canEditKhataman(user.role)) throw new HttpError(403, "Anda tidak memiliki izin untuk mengubah data Khataman.");
+  return user;
+}
+
+async function requireAdmin(request: Request, env: Env): Promise<UserRow> {
+  const user = await currentUser(request, env);
+  if (!user) throw new HttpError(401, "Masuk terlebih dahulu.");
+  if (user.role !== "admin") throw new HttpError(403, "Halaman ini hanya untuk Admin.");
+  return user;
+}
+
+async function publicUser(request: Request, env: Env) {
+  const user = await currentUser(request, env);
+  return user ? toPublic(user) : null;
+}
+
+function toPublic(user: UserRow) {
+  return { id: user.id, username: user.username, displayName: user.display_name, role: user.role };
+}
+
+async function currentUser(request: Request, env: Env): Promise<UserRow | null> {
+  const token = readCookie(request, SESSION_COOKIE);
+  if (!token) return null;
+  const row = await env.DB.prepare(
+    `SELECT u.id, u.username, u.display_name, u.role
+     FROM sessions s JOIN users u ON u.id = s.user_id
+     WHERE s.token_hash = ? AND s.expires_at > ?`,
+  )
+    .bind(await sha256Hex(token), now())
+    .first<UserRow>();
+  return row ?? null;
+}
+
+function assertSameOrigin(request: Request): void {
+  if (request.method === "GET" || request.method === "HEAD") return;
+  const origin = request.headers.get("Origin");
+  const expected = new URL(request.url).origin;
+  if (origin) {
+    if (origin !== expected) throw new HttpError(403, "Permintaan ditolak.");
+    return;
+  }
+  const site = request.headers.get("Sec-Fetch-Site");
+  if (site === "same-origin" || site === "none") return;
+  throw new HttpError(403, "Permintaan ditolak.");
+}
+
+async function readJson(request: Request): Promise<unknown> {
+  const text = await request.text();
+  if (text.length > 20_000) throw new HttpError(413, "Isian terlalu besar.");
+  if (!text) return {};
+  try {
+    return JSON.parse(text) as unknown;
+  } catch {
+    throw new HttpError(400, "Format data tidak valid.");
+  }
+}
+
+function asRecord(value: unknown): Record<string, unknown> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  return value as Record<string, unknown>;
+}
+
+function readCookie(request: Request, name: string): string | null {
+  const header = request.headers.get("Cookie");
+  if (!header) return null;
+  for (const part of header.split(";")) {
+    const [key, ...rest] = part.trim().split("=");
+    if (key === name) return decodeURIComponent(rest.join("="));
+  }
+  return null;
+}
+
+function sessionCookie(token: string, request: Request, maxAge: number): string {
+  const secure = new URL(request.url).protocol === "https:";
+  const parts = [
+    `${SESSION_COOKIE}=${encodeURIComponent(token)}`,
+    "HttpOnly",
+    "Path=/",
+    "SameSite=Lax",
+    `Max-Age=${maxAge}`,
+  ];
+  if (secure) parts.push("Secure");
+  return parts.join("; ");
+}
+
+function newToken(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(32));
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
+}
+
+async function sha256Hex(value: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+function now(): number {
+  return Math.floor(Date.now() / 1000);
+}
+
+function isUniqueError(error: unknown): boolean {
+  return error instanceof Error && /unique/i.test(error.message);
+}
+
+function json(body: unknown, status = 200, setCookie?: string): Response {
+  const headers = new Headers({
+    "Content-Type": "application/json; charset=utf-8",
+    "Cache-Control": "no-store",
+    "X-Content-Type-Options": "nosniff",
+  });
+  if (setCookie) headers.set("Set-Cookie", setCookie);
+  return new Response(JSON.stringify(body), { status, headers });
+}
