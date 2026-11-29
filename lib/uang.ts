@@ -1,3 +1,9 @@
+/** Normalize typed/pasted rupiah to digits and visible Indonesian thousand separators. */
+export function formatNominalInput(value: string): string {
+  const digits = value.replace(/\D/g, "").replace(/^0+(?=\d)/, "");
+  return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+}
+
 /** Rupiah dengan pemisah ribuan titik, misalnya Rp 410.000. */
 export function formatRupiah(nilai: number): string {
   const negatif = nilai < 0;

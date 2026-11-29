@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react
 import { ApiError, api } from "@/lib/api";
 import { hitungIuran } from "@/lib/iuran";
 import type { Santri } from "@/lib/types";
-import { formatRupiah, formatTanggal } from "@/lib/uang";
+import { formatNominalInput, formatRupiah, formatTanggal } from "@/lib/uang";
 import { JENIS_KELAMIN_OPTIONS, TINGKAT_OPTIONS, canEditKhataman, parseJumlah, parseTanggal, type JenisKelamin, type Tingkat } from "@/lib/validate";
 import { Dialog } from "./Dialog";
 import { NonKhatamanBoard } from "./NonKhatamanBoard";
@@ -201,8 +201,9 @@ export function KhatamanBoard() {
           santri={cicilan}
           onClose={() => setCicilanId(null)}
           onSaved={async (message) => {
+            setCicilanId(null);
             notify(message);
-            await load();
+            void load();
           }}
         />
       ) : null}
@@ -339,7 +340,7 @@ function CicilanDialog({
     if (!item) return;
     setSelected(id);
     setTanggal(item.tanggal);
-    setJumlah(formatInput(item.jumlah));
+    setJumlah(formatNominalInput(String(item.jumlah)));
     setError("");
     setDirty(false);
   }
@@ -386,7 +387,6 @@ function CicilanDialog({
         await api(`/api/santri/${santri.id}/cicilan`, { method: "POST", body: JSON.stringify(payload) });
         await onSaved("Cicilan berhasil disimpan");
       }
-      baru();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Gagal menyimpan.");
     } finally {
@@ -407,7 +407,6 @@ function CicilanDialog({
     setError("");
     try {
       await api(`/api/cicilan/${selected}`, { method: "DELETE" });
-      baru();
       await onSaved("Cicilan berhasil dihapus");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Gagal menghapus.");
@@ -440,7 +439,7 @@ function CicilanDialog({
           <input id="cicilan-tanggal" type="date" required value={tanggal} onChange={(event) => setTanggal(event.target.value)} disabled={saving} />
         </label>
         <label htmlFor="cicilan-jumlah">Jumlah Setoran (Rp)
-          <input id="cicilan-jumlah" inputMode="numeric" required value={jumlah} onChange={(event) => setJumlah(event.target.value)} placeholder="Input jumlah setoran" disabled={saving} />
+          <input id="cicilan-jumlah" inputMode="numeric" required value={jumlah} onChange={(event) => setJumlah(formatNominalInput(event.target.value))} placeholder="Input jumlah setoran" disabled={saving} />
         </label>
         <div className="dialog-actions">
           <button type="submit" className="btn" disabled={saving}><Icon name="check" />{saving ? "Memproses..." : "Simpan"}</button>
@@ -459,6 +458,3 @@ function today(): string {
   return `${date.getFullYear()}-${month}-${day}`;
 }
 
-function formatInput(nilai: number): string {
-  return nilai.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-}
