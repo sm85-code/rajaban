@@ -7,6 +7,7 @@ import type { Santri } from "@/lib/types";
 import { formatRupiah, formatTanggal } from "@/lib/uang";
 import { JENIS_KELAMIN_OPTIONS, TINGKAT_OPTIONS, canEditKhataman, parseJumlah, parseTanggal, type JenisKelamin, type Tingkat } from "@/lib/validate";
 import { Dialog } from "./Dialog";
+import { NonKhatamanBoard } from "./NonKhatamanBoard";
 import { Icon } from "./Icons";
 import { useAuth, useConfirm, useToast } from "./Providers";
 
@@ -101,7 +102,7 @@ export function KhatamanBoard() {
         <button type="button" className="tab" role="tab" aria-selected={tab === "non"} onClick={() => setTab("non")}>Non-Khataman</button>
       </div>
       {tab === "non" ? (
-        <p className="placeholder" role="tabpanel">Segera hadir</p>
+        <section role="tabpanel" aria-label="Non-Khataman"><NonKhatamanBoard /></section>
       ) : (
         <section role="tabpanel" aria-label="Khataman">
           <div className="section-head">
