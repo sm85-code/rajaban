@@ -2,7 +2,7 @@
 
 Pencatatan iuran kegiatan **Peringatan Isra' Mi'raj Nabi Muhammad SAW, Haul Masyayikh, dan Khotmil Qur'an wal Kutub Pondok Pesantren Bani Husen Pangandaran**. Antarmuka berbahasa Indonesia. Aplikasi berjalan di Cloudflare Workers (paket gratis) dengan database D1. Tidak ada proses di VPS.
 
-Halaman publik menampilkan tab **Khataman** (tabel Catatan Pembayaran Iuran Kegiatan). Tab **Non-Khataman** dan **Menu 2** masih bertuliskan "Segera hadir".
+Halaman publik menampilkan tab **Khataman** dan **Non-Khataman** (dua tabel terpisah). **Menu 2** masih bertuliskan "Segera hadir". Non-Khataman memiliki 50 baris bernomor awal yang namanya kosong, tanpa kolom L/P atau Tingkat. Iurannya Rp50.000 per nama yang terisi, dilengkapi cicilan dan status pembayaran. Hak edit diatur secara terpisah untuk Bendahara Non-Khataman dan Admin.
 
 ## Tumpukan
 
@@ -54,8 +54,9 @@ Berkas migrasi, berurutan:
 
 1. `migrations/0001_init.sql`
 2. `migrations/0002_nullable_lp_tingkat_and_seed.sql`
+3. `migrations/0003_non_khataman.sql`
 
-Yang kedua juga menanam 26 santri Khataman. Wrangler mencatat migrasi yang sudah jalan, jadi perintah ini aman diulang.
+Yang kedua juga menanam 26 santri Khataman. Migrasi ketiga menambah dua tabel Non-Khataman yang terpisah dan 50 baris kosong. **Migrasi ketiga harus diterapkan ke D1 remote sebelum deployment kode Non-Khataman.** Wrangler mencatat migrasi yang sudah jalan, jadi perintah ini aman diulang.
 
 ### 3. Secrets
 
