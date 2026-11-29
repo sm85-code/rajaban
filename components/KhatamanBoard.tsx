@@ -93,10 +93,6 @@ export function KhatamanBoard() {
 
   return (
     <div className="page">
-      <header className="page-head">
-        <h1>Data Santri</h1>
-        <p className="lede">Catatan iuran khataman santri.</p>
-      </header>
       <div className="tab-strip" role="tablist" aria-label="Data Santri">
         <button type="button" className="tab" role="tab" aria-selected={tab === "khataman"} onClick={() => setTab("khataman")}>Khataman</button>
         <button type="button" className="tab" role="tab" aria-selected={tab === "non"} onClick={() => setTab("non")}>Non-Khataman</button>
@@ -105,18 +101,11 @@ export function KhatamanBoard() {
         <section role="tabpanel" aria-label="Non-Khataman"><NonKhatamanBoard /></section>
       ) : (
         <section role="tabpanel" aria-label="Khataman">
-          <div className="section-head">
-            <div>
-              <h2>Catatan Pembayaran Iuran Kegiatan</h2>
-              <p className="hint">
-                Iuran laki-laki Rp 410.000, iuran perempuan Rp 510.000. Bayar adalah jumlah cicilan. Sisa = iuran − Bayar.
-                {canEdit ? " Klik nilai Bayar untuk mencatat, mengubah, atau menghapus cicilan." : ""}
-              </p>
-            </div>
-            {canEdit ? (
+          {canEdit ? (
+            <div className="table-toolbar">
               <button type="button" className="btn sm" onClick={() => setSantriForm("new")}><Icon name="plus" />Tambah Santri</button>
-            ) : null}
-          </div>
+            </div>
+          ) : null}
           {error ? (
             <div className="alert" role="alert">
               <p>{error}</p>
@@ -125,7 +114,6 @@ export function KhatamanBoard() {
           ) : null}
           {loading ? <p>Memuat data...</p> : (
             <>
-              <p className="scroll-hint">Geser ke samping untuk melihat seluruh kolom.</p>
               <div className="card">
                 <div className="table-shell" role="region" aria-label="Catatan Pembayaran Iuran Kegiatan" tabIndex={0}>
                   <table className="data">
