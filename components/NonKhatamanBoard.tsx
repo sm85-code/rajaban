@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { api } from "@/lib/api";
-import { TARIF_NON_KHATAMAN, hitungNonKhataman } from "@/lib/non-khataman";
+import { hitungNonKhataman } from "@/lib/non-khataman";
 import type { Cicilan } from "@/lib/types";
 import { formatRupiah, formatTanggal } from "@/lib/uang";
 import { parseJumlah, parseTanggal } from "@/lib/validate";
@@ -95,18 +95,10 @@ export function NonKhatamanBoard() {
 
   return (
     <>
-      <div className="section-head">
-        <div>
-          <h2>Catatan Pembayaran Iuran Non-Khataman</h2>
-          <p className="hint">Iuran Rp {formatRupiah(TARIF_NON_KHATAMAN)} per santri. Bayar adalah jumlah cicilan; Sisa = iuran − Bayar. Tersedia 50 baris awal yang namanya belum diisi.</p>
-          <p className="hint">{registered.length} santri terdaftar · {items.length} baris tersedia.</p>
-        </div>
-        {canEdit ? <button className="btn sm" type="button" onClick={() => void addRow()}><Icon name="plus" />Tambah Baris</button> : null}
-      </div>
+      {canEdit ? <div className="table-toolbar"><button className="btn sm" type="button" onClick={() => void addRow()}><Icon name="plus" />Tambah Baris</button></div> : null}
       {error ? <div className="alert" role="alert"><p>{error}</p><button type="button" className="btn outline sm" onClick={() => void load()}><Icon name="refresh" />Muat ulang</button></div> : null}
       {loading ? <p>Memuat data...</p> : (
         <>
-          <p className="scroll-hint">Geser ke samping untuk melihat seluruh kolom.</p>
           <div className="card">
             <div className="table-shell" role="region" aria-label="Catatan pembayaran Non-Khataman" tabIndex={0}>
               <table className="data">
