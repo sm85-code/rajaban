@@ -48,6 +48,11 @@ export default {
     const url = new URL(request.url);
     const started = Date.now();
     try {
+      if (isSetupPath(url.pathname)) {
+        const response = await handleSetup(request, env);
+        logRequest(request, url, response.status, started);
+        return response;
+      }
       if (!url.pathname.startsWith("/api/")) {
         return env.ASSETS.fetch(request);
       }
@@ -391,20 +396,8 @@ async function login(request: Request, env: Env): Promise<Response> {
     throw new HttpError(401, "Nama pengguna atau kata sandi salah.");
   }
   await env.DB.prepare("DELETE FROM login_attempts WHERE username = ?").bind(username).run();
-  const token = newToken();
-  const tokenHash = await sha256Hex(token);
-  const sessionId = crypto.randomUUID();
   await env.DB.prepare("DELETE FROM sessions WHERE user_id = ? AND expires_at <= ?").bind(user.id, current).run();
-  await env.DB.prepare(
-    "INSERT INTO sessions (id, user_id, token_hash, expires_at, created_at) VALUES (?, ?, ?, ?, ?)",
-  )
-    .bind(sessionId, user.id, tokenHash, current + SESSION_SECONDS, current)
-    .run();
-  return json(
-    { user: toPublic(user) },
-    200,
-    sessionCookie(token, request, SESSION_SECONDS),
-  );
+  return json({ user: toPublic(user) }, 200, await issueSession(env, user, request));
 }
 
 async function logout(request: Request, env: Env): Promise<Response> {
@@ -527,6 +520,135 @@ function now(): number {
 
 function isUniqueError(error: unknown): boolean {
   return error instanceof Error && /unique/i.test(error.message);
+}
+
+function isSetupPath(pathname: string): boolean {
+  const path = pathname.replace(/\/+$/, "") || "/";
+  return path === "/setup";
+}
+
+async function handleSetup(request: Request, env: Env): Promise<Response> {
+  const method = request.method.toUpperCase();
+  if (method !== "GET" && method !== "POST") return new Response(null, { status: 405, headers: { Allow: "GET, POST" } });
+  if (await userCount(env) > 0) return Response.redirect(new URL("/masuk/", request.url), 302);
+  if (method === "GET") return setupPage();
+  assertSameOrigin(request);
+  const form = await readForm(request);
+  const username = parseUsername(form.username);
+  const displayName = parseDisplayName(form.displayName);
+  const password = parsePassword(form.password);
+  let error = "";
+  if (!username) error = "Nama pengguna 3–32 karakter: huruf, angka, titik, atau garis bawah.";
+  else if (!displayName) error = "Nama tampilan wajib diisi.";
+  else if (!password) error = "Kata sandi minimal 8 karakter.";
+  else if (form.password !== form.confirm) error = "Konfirmasi kata sandi tidak sama.";
+  if (error || !username || !displayName || !password) {
+    return setupPage({ error, username: form.username, displayName: form.displayName });
+  }
+  const id = crypto.randomUUID();
+  const inserted = await env.DB.prepare(
+    `INSERT INTO users (id, username, password_hash, display_name, role, created_at)
+     SELECT ?, ?, ?, ?, 'admin', ?
+     WHERE (SELECT COUNT(*) FROM users) = 0`,
+  )
+    .bind(id, username, await hashPassword(password), displayName, now())
+    .run();
+  if (Number(inserted.meta.changes ?? 0) === 0) return Response.redirect(new URL("/masuk/", request.url), 302);
+  const user = await env.DB.prepare(
+    "SELECT id, username, display_name, role FROM users WHERE id = ?",
+  )
+    .bind(id)
+    .first<UserRow>();
+  if (!user) return Response.redirect(new URL("/masuk/", request.url), 302);
+  const headers = new Headers({ Location: "/" });
+  headers.set("Set-Cookie", await issueSession(env, user, request));
+  return new Response(null, { status: 303, headers });
+}
+
+async function userCount(env: Env): Promise<number> {
+  const row = await env.DB.prepare("SELECT COUNT(*) AS n FROM users").first<{ n: number }>();
+  return Number(row?.n ?? 0);
+}
+
+async function issueSession(env: Env, user: UserRow, request: Request): Promise<string> {
+  const current = now();
+  const token = newToken();
+  await env.DB.prepare(
+    "INSERT INTO sessions (id, user_id, token_hash, expires_at, created_at) VALUES (?, ?, ?, ?, ?)",
+  )
+    .bind(crypto.randomUUID(), user.id, await sha256Hex(token), current + SESSION_SECONDS, current)
+    .run();
+  return sessionCookie(token, request, SESSION_SECONDS);
+}
+
+async function readForm(request: Request): Promise<{ username: string; displayName: string; password: string; confirm: string }> {
+  const text = await request.text();
+  if (text.length > 20_000) throw new HttpError(413, "Isian terlalu besar.");
+  const params = new URLSearchParams(text);
+  return {
+    username: params.get("username") ?? "",
+    displayName: params.get("displayName") ?? "",
+    password: params.get("password") ?? "",
+    confirm: params.get("confirm") ?? "",
+  };
+}
+
+function setupPage(values?: { error?: string; username?: string; displayName?: string }): Response {
+  const error = values?.error ? `<p class="alert" role="alert">${escapeHtml(values.error)}</p>` : "";
+  const username = escapeHtml(values?.username ?? "");
+  const displayName = escapeHtml(values?.displayName ?? "");
+  const html = `<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin pertama — Rajaban</title>
+  <style>
+    body { margin: 0; font-family: "Segoe UI", sans-serif; background: #f3ecdf; color: #1c1914; }
+    main { max-width: 28rem; margin: 2rem auto; padding: 1rem; }
+    form { background: #fffdf8; border: 1px solid #e4d5b8; border-top: 4px solid #c6a15b; border-radius: 0.9rem; padding: 1.1rem; }
+    h1 { font-family: Georgia, serif; color: #0c3328; margin: 0 0 0.4rem; }
+    p { color: #5e564c; }
+    label { display: grid; gap: 0.3rem; font-weight: 700; color: #0c3328; margin: 0.75rem 0; }
+    input { font: inherit; font-size: 16px; min-height: 2.75rem; border: 1px solid #d9c7a0; border-radius: 0.55rem; padding: 0.4rem 0.65rem; }
+    button { min-height: 2.75rem; border: 0; border-radius: 0.7rem; background: #144236; color: #f6edd8; font: inherit; font-weight: 700; padding: 0.4rem 1rem; }
+    .alert { background: #f8e4e6; color: #8f1d2c; border-radius: 0.55rem; padding: 0.6rem 0.7rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <form method="post" action="/setup">
+      <h1>Admin pertama</h1>
+      <p>Formulir ini hanya tersedia selama belum ada pengguna.</p>
+      ${error}
+      <label>Nama pengguna
+        <input name="username" autocomplete="username" required value="${username}">
+      </label>
+      <label>Nama tampilan
+        <input name="displayName" autocomplete="name" required value="${displayName}">
+      </label>
+      <label>Kata sandi
+        <input name="password" type="password" autocomplete="new-password" required>
+      </label>
+      <label>Konfirmasi kata sandi
+        <input name="confirm" type="password" autocomplete="new-password" required>
+      </label>
+      <button type="submit">Buat admin</button>
+    </form>
+  </main>
+</body>
+</html>`;
+  return new Response(html, {
+    headers: {
+      "Content-Type": "text/html; charset=utf-8",
+      "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff",
+    },
+  });
+}
+
+function escapeHtml(value: string): string {
+  return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 }
 
 function json(body: unknown, status = 200, setCookie?: string): Response {

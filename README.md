@@ -40,14 +40,9 @@ Buka http://127.0.0.1:8787 . `npm run preview` menjalankan `wrangler dev` (Minif
 
 Lakukan berurutan. Zona DNS `banihusen.web.id` harus sudah berada di akun Cloudflare yang sama sebelum hostname dikaitkan.
 
-### 1. Buat database D1
+### 1. Database D1
 
-```bash
-npx wrangler login
-npx wrangler d1 create rajaban
-```
-
-Salin `database_id` dari keluaran perintah itu ke `database_id` di `wrangler.jsonc` (pengganti `00000000-0000-0000-0000-000000000000`). UUID database bukan rahasia; commit perubahan itu. Binding-nya bernama `DB`, nama database `rajaban`.
+Nama `rajaban`, binding `DB`, `database_id` `57cc3e43-b915-41e8-8678-fa4e2d767a05` sudah tertulis di `wrangler.jsonc`.
 
 ### 2. Terapkan migrasi
 
@@ -55,40 +50,31 @@ Salin `database_id` dari keluaran perintah itu ke `database_id` di `wrangler.jso
 npx wrangler d1 migrations apply rajaban --remote
 ```
 
-Migrasi ada di `migrations/`. Wrangler mencatat migrasi yang sudah jalan, jadi perintah ini aman diulang.
+Berkas migrasi, berurutan:
 
-### 3. Set secrets
+1. `migrations/0001_init.sql`
+2. `migrations/0002_nullable_lp_tingkat_and_seed.sql`
 
-**Rahasia repositori GitHub** (Settings → Secrets and variables → Actions), belum diisi:
+Yang kedua juga menanam 26 santri Khataman. Wrangler mencatat migrasi yang sudah jalan, jadi perintah ini aman diulang.
 
-- `CLOUDFLARE_API_TOKEN`
-- `CLOUDFLARE_ACCOUNT_ID`
+### 3. Secrets
 
-Buat token di https://dash.cloudflare.com/profile/api-tokens dengan izin:
+Tidak ada secret Worker dan tidak ada token GitHub yang wajib. Deploy produksi memakai Cloudflare Workers Builds (integrasi Git), bukan `CLOUDFLARE_API_TOKEN`. Jangan menaruh kata sandi di repositori.
 
-- Account → Workers Scripts → Edit
-- Account → D1 → Edit
-- Account → Workers Observability → Edit
-- Zone → Workers Routes → Edit
-- Zone → DNS → Edit
+### 4. Deploy dengan Workers Builds
 
-Zona dibatasi ke `banihusen.web.id`. Account ID ada di URL dasbor (`dash.cloudflare.com/<account_id>`).
+Perintah build: `npm run build`  
+Perintah deploy: `npx wrangler deploy`
 
-**Tidak ada secret Worker.** Jangan menjalankan `wrangler secret put` untuk kata sandi. Aplikasi tidak membaca secret runtime. Admin pertama dibuat sekali dengan variabel lingkungan, bukan dengan nilai di git:
+Nama Worker di `wrangler.jsonc` adalah `rajaban`. `npm run build` hanya membangun Next.js ke `out/`. `npx wrangler deploy` mengunggah Worker itu.
 
-```bash
-ADMIN_USERNAME=admin ADMIN_PASSWORD='sandi-yang-tidak-masuk-git' ADMIN_DISPLAY_NAME='Nama Admin' npm run seed:admin -- --remote
-```
+### 5. Admin pertama
 
-Ulangan perintah ini gagal jika admin sudah ada. Deploy dari mesin sendiri memakai sesi `wrangler login`, atau variabel `CLOUDFLARE_API_TOKEN` dan `CLOUDFLARE_ACCOUNT_ID` yang sama.
-
-### 4. Deploy
+Setelah migrasi dan deploy, buka `/setup` sekali. Formulir itu membuat Admin hanya selama tabel `users` kosong. Setelah ada pengguna, `/setup` mengalihkan ke halaman masuk. Untuk mesin lokal, alternatifnya tetap:
 
 ```bash
-npm run deploy
+ADMIN_USERNAME=admin ADMIN_PASSWORD='sandi-yang-tidak-masuk-git' ADMIN_DISPLAY_NAME='Nama Admin' npm run seed:admin
 ```
-
-Perintah itu membangun Next.js lalu menjalankan `wrangler deploy`.
 
 ### 5. Domain kustom `rajaban.banihusen.web.id`
 
@@ -106,7 +92,7 @@ Jika deploy gagal karena zona belum ada, tambahkan zona `banihusen.web.id` ke ak
 
 ## GitHub Actions
 
-`.github/workflows/deploy.yml` berjalan pada push ke `main` dan lewat *workflow dispatch*. Alurnya: `npm ci`, tes, build, `wrangler d1 migrations apply rajaban --remote`, lalu `wrangler deploy`. Workflow memakai rahasia `CLOUDFLARE_API_TOKEN` dan `CLOUDFLARE_ACCOUNT_ID`. Selama `database_id` di `wrangler.jsonc` masih placeholder, langkah migrasi jarak jauh akan gagal — itu diharapkan sampai langkah 1 selesai dan perubahannya di-commit ke `main`.
+`.github/workflows/ci.yml` menjalankan tes dan `npm run build` pada push dan pull request. `.github/workflows/deploy.yml` hanya lewat *workflow dispatch* dan tidak men-deploy; deploy produksi ada di Workers Builds.
 
 ## Pengembangan
 

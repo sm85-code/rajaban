@@ -20,13 +20,13 @@
     "binding": "ASSETS",
     "html_handling": "force-trailing-slash",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": ["/api/*", "/setup", "/setup/*"]
   },
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "rajaban",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "57cc3e43-b915-41e8-8678-fa4e2d767a05",
       "migrations_dir": "migrations"
     }
   ],
