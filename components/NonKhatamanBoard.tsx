@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react
 import { api } from "@/lib/api";
 import { hitungNonKhataman } from "@/lib/non-khataman";
 import type { Cicilan } from "@/lib/types";
-import { formatRupiah, formatTanggal } from "@/lib/uang";
+import { formatNominalInput, formatRupiah, formatTanggal } from "@/lib/uang";
 import { parseJumlah, parseTanggal } from "@/lib/validate";
 import { Dialog } from "./Dialog";
 import { Icon } from "./Icons";
@@ -152,7 +152,7 @@ export function NonKhatamanBoard() {
         </>
       )}
       {editRow ? <NamaDialog row={editRow} onClose={() => setEditRow(null)} onSave={saveNama} /> : null}
-      {cicilanRow ? <NonCicilanDialog row={cicilanRow} onClose={() => setCicilanRow(null)} onSaved={async (message) => { notify(message); await load(); }} /> : null}
+      {cicilanRow ? <NonCicilanDialog row={cicilanRow} onClose={() => setCicilanRow(null)} onSaved={async (message) => { setCicilanRow(null); notify(message); void load(); }} /> : null}
     </>
   );
 }
@@ -192,7 +192,7 @@ function NonCicilanDialog({ row, onClose, onSaved }: { row: NonSantri; onClose: 
   const hasil = hitungNonKhataman(row.nama, row.cicilan.map((item) => item.jumlah));
   function reset() { setSelected(null); setTanggal(localToday()); setJumlah(""); }
   function selectPayment(item: Cicilan) {
-    setSelected(item.id); setTanggal(item.tanggal); setJumlah(item.jumlah.toString());
+    setSelected(item.id); setTanggal(item.tanggal); setJumlah(formatNominalInput(String(item.jumlah)));
   }
   async function save(event: FormEvent) {
     event.preventDefault();
@@ -205,7 +205,6 @@ function NonCicilanDialog({ row, onClose, onSaved }: { row: NonSantri; onClose: 
         method: selected ? "PATCH" : "POST", body: JSON.stringify({ tanggal: date, jumlah: amount }),
       });
       await onSaved("Cicilan berhasil disimpan");
-      reset();
     } catch (caught) { setError(caught instanceof Error ? caught.message : "Gagal menyimpan."); }
     finally { setSaving(false); }
   }
@@ -217,7 +216,7 @@ function NonCicilanDialog({ row, onClose, onSaved }: { row: NonSantri; onClose: 
     setSaving(true); setError("");
     try {
       await api(`/api/non-khataman/cicilan/${selected}`, { method: "DELETE" });
-      reset(); await onSaved("Cicilan berhasil dihapus");
+      await onSaved("Cicilan berhasil dihapus");
     } catch (caught) { setError(caught instanceof Error ? caught.message : "Gagal menghapus."); }
     finally { setSaving(false); }
   }
@@ -232,7 +231,7 @@ function NonCicilanDialog({ row, onClose, onSaved }: { row: NonSantri; onClose: 
     <form className="form-grid" onSubmit={(event) => void save(event)}>
       {error ? <p className="alert" role="alert">{error}</p> : null}
       <label htmlFor="non-tanggal">Tanggal Transaksi<input id="non-tanggal" type="date" required value={tanggal} onChange={(event) => setTanggal(event.target.value)} disabled={saving} /></label>
-      <label htmlFor="non-jumlah">Jumlah Setoran (Rp)<input id="non-jumlah" inputMode="numeric" required value={jumlah} onChange={(event) => setJumlah(event.target.value)} disabled={saving} placeholder="Input jumlah setoran" /></label>
+      <label htmlFor="non-jumlah">Jumlah Setoran (Rp)<input id="non-jumlah" inputMode="numeric" required value={jumlah} onChange={(event) => setJumlah(formatNominalInput(event.target.value))} disabled={saving} placeholder="Input jumlah setoran" /></label>
       <div className="dialog-actions">
         <button className="btn" type="submit" disabled={saving}><Icon name="check" />{saving ? "Memproses..." : "Simpan"}</button>
         <button className="btn danger" type="button" disabled={saving || !selected} onClick={() => void remove()}><Icon name="trash" />Hapus</button>
