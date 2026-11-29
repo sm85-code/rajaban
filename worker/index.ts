@@ -706,7 +706,10 @@ async function serveProtectedBudget(request: Request, env: Env): Promise<Respons
   if (!(await currentUser(request, env))) {
     return Response.redirect(new URL("/masuk/", request.url), 302);
   }
-  return env.ASSETS.fetch(request);
+  const asset = await env.ASSETS.fetch(request);
+  const headers = new Headers(asset.headers);
+  headers.set("Cache-Control", "private, no-store");
+  return new Response(asset.body, { status: asset.status, statusText: asset.statusText, headers });
 }
 
 function isSetupPath(pathname: string): boolean {
