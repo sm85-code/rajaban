@@ -5,7 +5,7 @@ import { api } from "@/lib/api";
 import { hitungNonKhataman } from "@/lib/non-khataman";
 import type { Cicilan } from "@/lib/types";
 import { formatNominalInput, formatRupiah, formatTanggal } from "@/lib/uang";
-import { parseJumlah, parseTanggal } from "@/lib/validate";
+import { parseJumlah, parseTanggal, uppercaseNama } from "@/lib/validate";
 import { Dialog } from "./Dialog";
 import { Icon } from "./Icons";
 import { useAuth, useConfirm, useToast } from "./Providers";
@@ -123,7 +123,7 @@ export function NonKhatamanBoard() {
                   {rows.map((row) => (
                     <tr key={row.id}>
                       <td className="sticky-no num">{row.urutan}</td>
-                      <td className="sticky-nama nama">{row.nama || "—"}</td>
+                      <td className="sticky-nama nama">{row.nama ? uppercaseNama(row.nama) : "—"}</td>
                       <td className="num">{canEdit && row.nama ? (
                         <button type="button" className="pay-btn" aria-label={`Input cicilan ${row.nama}`} onClick={() => setCicilanRow(row)}>
                           <Icon name="coin" />{formatRupiah(row.bayar)}
@@ -172,7 +172,7 @@ function NamaDialog({ row, onClose, onSave }: { row: NonSantri; onClose: () => v
     <form className="form-grid" onSubmit={(event) => void submit(event)}>
       {error ? <p className="alert" role="alert">{error}</p> : null}
       <label htmlFor="nama-non-khataman">Nama Santri
-        <input id="nama-non-khataman" autoFocus maxLength={120} required value={nama} onChange={(event) => setNama(event.target.value)} />
+        <input id="nama-non-khataman" autoFocus maxLength={120} required value={nama} onChange={(event) => setNama(uppercaseNama(event.target.value))} />
       </label>
       <div className="dialog-actions">
         <button type="button" className="btn outline" disabled={saving} onClick={onClose}>Batal</button>

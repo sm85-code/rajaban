@@ -49,11 +49,16 @@ export function parseTanggal(value: unknown): string | null {
   return value;
 }
 
+/** Consistent uppercase rendering for legacy records and new santri input. */
+export function uppercaseNama(value: string): string {
+  return value.toLocaleUpperCase("id-ID");
+}
+
 export function parseNama(value: unknown): string | null {
   if (typeof value !== "string") return null;
   const name = value.trim().replace(/\s+/g, " ");
   if (name.length < 1 || name.length > 120) return null;
-  return name;
+  return uppercaseNama(name);
 }
 
 export function parseUsername(value: unknown): string | null {
