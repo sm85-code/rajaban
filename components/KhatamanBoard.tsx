@@ -7,6 +7,7 @@ import type { Santri } from "@/lib/types";
 import { formatRupiah, formatTanggal } from "@/lib/uang";
 import { JENIS_KELAMIN_OPTIONS, TINGKAT_OPTIONS, canEditKhataman, parseJumlah, parseTanggal, type JenisKelamin, type Tingkat } from "@/lib/validate";
 import { Dialog } from "./Dialog";
+import { Icon } from "./Icons";
 import { useAuth, useConfirm, useToast } from "./Providers";
 
 type SortKey = "nama" | "jenisKelamin" | "tingkat" | "bayar" | "sisa" | "keterangan";
@@ -21,7 +22,7 @@ export function KhatamanBoard() {
   const [items, setItems] = useState<Santri[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [sort, setSort] = useState<{ key: SortKey; desc: boolean }>({ key: "nama", desc: false });
+  const [sort, setSort] = useState<{ key: SortKey | null; desc: boolean }>({ key: null, desc: false });
   const [santriForm, setSantriForm] = useState<Santri | "new" | null>(null);
   const [cicilanId, setCicilanId] = useState<string | null>(null);
 
@@ -43,21 +44,27 @@ export function KhatamanBoard() {
 
   const rows = useMemo(() => {
     const copy = [...items];
+    const key = sort.key;
+    if (!key) return copy;
     copy.sort((a, b) => {
       const dir = sort.desc ? -1 : 1;
-      if (sort.key === "bayar" || sort.key === "sisa") return (a[sort.key] - b[sort.key]) * dir;
-      return a[sort.key].localeCompare(b[sort.key], "id") * dir;
+      if (key === "bayar" || key === "sisa") {
+        const left = a[key] ?? Number.POSITIVE_INFINITY;
+        const right = b[key] ?? Number.POSITIVE_INFINITY;
+        return (left - right) * dir;
+      }
+      return (a[key] ?? "").localeCompare(b[key] ?? "", "id") * dir;
     });
     return copy;
   }, [items, sort]);
 
-  const totals = useMemo(
-    () => ({
+  const totals = useMemo(() => {
+    const known = rows.map((row) => row.sisa).filter((value): value is number => value != null);
+    return {
       bayar: rows.reduce((sum, row) => sum + row.bayar, 0),
-      sisa: rows.reduce((sum, row) => sum + row.sisa, 0),
-    }),
-    [rows],
-  );
+      sisa: known.length ? known.reduce((sum, value) => sum + value, 0) : null,
+    };
+  }, [rows]);
 
   function toggleSort(key: SortKey) {
     setSort((current) => ({ key, desc: current.key === key ? !current.desc : false }));
@@ -90,8 +97,8 @@ export function KhatamanBoard() {
         <p className="lede">Catatan iuran khataman santri.</p>
       </header>
       <div className="tab-strip" role="tablist" aria-label="Data Santri">
-        <button type="button" className={tab === "khataman" ? "btn sm" : "btn outline sm"} role="tab" aria-selected={tab === "khataman"} onClick={() => setTab("khataman")}>Khataman</button>
-        <button type="button" className={tab === "non" ? "btn sm" : "btn outline sm"} role="tab" aria-selected={tab === "non"} onClick={() => setTab("non")}>Non-Khataman</button>
+        <button type="button" className="tab" role="tab" aria-selected={tab === "khataman"} onClick={() => setTab("khataman")}>Khataman</button>
+        <button type="button" className="tab" role="tab" aria-selected={tab === "non"} onClick={() => setTab("non")}>Non-Khataman</button>
       </div>
       {tab === "non" ? (
         <p className="placeholder" role="tabpanel">Segera hadir</p>
@@ -106,13 +113,13 @@ export function KhatamanBoard() {
               </p>
             </div>
             {canEdit ? (
-              <button type="button" className="btn sm" onClick={() => setSantriForm("new")}>Tambah Santri</button>
+              <button type="button" className="btn sm" onClick={() => setSantriForm("new")}><Icon name="plus" />Tambah Santri</button>
             ) : null}
           </div>
           {error ? (
             <div className="alert" role="alert">
               <p>{error}</p>
-              <button type="button" className="btn outline sm" onClick={() => void load()}>Refresh</button>
+              <button type="button" className="btn outline sm" onClick={() => void load()}><Icon name="refresh" />Muat ulang</button>
             </div>
           ) : null}
           {loading ? <p>Memuat data...</p> : (
@@ -139,22 +146,22 @@ export function KhatamanBoard() {
                         <tr key={row.id}>
                           <td className="sticky-no num">{index + 1}</td>
                           <td className="sticky-nama nama">{row.nama}</td>
-                          <td>{row.jenisKelamin}</td>
-                          <td>{row.tingkat}</td>
+                          <td>{row.jenisKelamin ?? "—"}</td>
+                          <td>{row.tingkat ?? "—"}</td>
                           <td className="num">
                             {canEdit ? (
                               <button type="button" className="pay-btn" aria-label={`Input cicilan ${row.nama}`} onClick={() => setCicilanId(row.id)}>
-                                {formatRupiah(row.bayar)}
+                                <Icon name="coin" />{formatRupiah(row.bayar)}
                               </button>
                             ) : formatRupiah(row.bayar)}
                           </td>
-                          <td className="num">{formatRupiah(row.sisa)}</td>
+                          <td className="num">{row.sisa == null ? "—" : formatRupiah(row.sisa)}</td>
                           <td><span className={badgeClass(row.keterangan)}>{row.keterangan}</span></td>
                           {canEdit ? (
                             <td>
                               <div className="actions">
-                                <button type="button" className="btn ghost icon-btn" aria-label={`Ubah ${row.nama}`} onClick={() => setSantriForm(row)}>Ubah</button>
-                                <button type="button" className="btn ghost icon-btn" aria-label={`Hapus ${row.nama}`} onClick={() => void removeSantri(row)}>Hapus</button>
+                                <button type="button" className="icon-btn" title="Ubah" aria-label={`Ubah ${row.nama}`} onClick={() => setSantriForm(row)}><Icon name="pencil" /></button>
+                                <button type="button" className="icon-btn danger" title="Hapus" aria-label={`Hapus ${row.nama}`} onClick={() => void removeSantri(row)}><Icon name="trash" /></button>
                               </div>
                             </td>
                           ) : null}
@@ -176,7 +183,7 @@ export function KhatamanBoard() {
                           <td />
                           <td />
                           <td className="num">{formatRupiah(totals.bayar)}</td>
-                          <td className="num">{formatRupiah(totals.sisa)}</td>
+                          <td className="num">{totals.sisa == null ? "—" : formatRupiah(totals.sisa)}</td>
                           <td />
                           {canEdit ? <td /> : null}
                         </tr>
@@ -224,7 +231,7 @@ function SortHead({
 }: {
   label: string;
   sortKey: SortKey;
-  sort: { key: SortKey; desc: boolean };
+  sort: { key: SortKey | null; desc: boolean };
   onSort: (key: SortKey) => void;
   className?: string;
   align?: "right";
@@ -256,8 +263,8 @@ function SantriDialog({
 }) {
   const confirm = useConfirm();
   const [nama, setNama] = useState(santri?.nama ?? "");
-  const [jenisKelamin, setJenisKelamin] = useState<JenisKelamin>(santri?.jenisKelamin ?? "L");
-  const [tingkat, setTingkat] = useState<Tingkat>(santri?.tingkat ?? "Juz 'Amma");
+  const [jenisKelamin, setJenisKelamin] = useState<JenisKelamin | "">(santri?.jenisKelamin ?? "");
+  const [tingkat, setTingkat] = useState<Tingkat | "">(santri?.tingkat ?? "");
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -300,18 +307,20 @@ function SantriDialog({
           <input id="santri-nama" required maxLength={120} value={nama} onChange={(event) => setNama(event.target.value)} autoFocus />
         </label>
         <label htmlFor="santri-lp">L/P
-          <select id="santri-lp" value={jenisKelamin} onChange={(event) => setJenisKelamin(event.target.value as JenisKelamin)}>
+          <select id="santri-lp" value={jenisKelamin} onChange={(event) => setJenisKelamin(event.target.value as JenisKelamin | "")}>
+            <option value="">— pilih —</option>
             {JENIS_KELAMIN_OPTIONS.map((option) => <option key={option} value={option}>{option}</option>)}
           </select>
         </label>
         <label htmlFor="santri-tingkat">Tingkat
-          <select id="santri-tingkat" value={tingkat} onChange={(event) => setTingkat(event.target.value as Tingkat)}>
+          <select id="santri-tingkat" value={tingkat} onChange={(event) => setTingkat(event.target.value as Tingkat | "")}>
+            <option value="">— pilih —</option>
             {TINGKAT_OPTIONS.map((option) => <option key={option} value={option}>{option}</option>)}
           </select>
         </label>
         <div className="dialog-actions">
           <button type="button" className="btn outline" onClick={() => void close()} disabled={saving}>Batal</button>
-          <button type="submit" className="btn" disabled={saving || !nama.trim()}>{saving ? "Menyimpan..." : "Simpan"}</button>
+          <button type="submit" className="btn" disabled={saving || !nama.trim()}><Icon name="check" />{saving ? "Menyimpan..." : "Simpan"}</button>
         </div>
       </form>
     </Dialog>
@@ -421,7 +430,7 @@ function CicilanDialog({
   return (
     <Dialog title={`${santri.nama} — Cicilan Iuran`} onClose={() => void close()}>
       <p className="summary-line">
-        Bayar <strong>{formatRupiah(hasil.bayar)}</strong> · Sisa <strong>{formatRupiah(hasil.sisa)}</strong> · {hasil.keterangan}
+        Bayar <strong>{formatRupiah(hasil.bayar)}</strong> · Sisa <strong>{hasil.sisa == null ? "—" : formatRupiah(hasil.sisa)}</strong> · {hasil.keterangan}
       </p>
       {santri.cicilan.length ? (
         <ul className="cicilan-list">
@@ -445,8 +454,8 @@ function CicilanDialog({
           <input id="cicilan-jumlah" inputMode="numeric" required value={jumlah} onChange={(event) => setJumlah(event.target.value)} placeholder="Input jumlah setoran" disabled={saving} />
         </label>
         <div className="dialog-actions">
-          <button type="submit" className="btn" disabled={saving}>{saving ? "Memproses..." : "Simpan"}</button>
-          <button type="button" className="btn danger" disabled={saving || !selected} onClick={() => void hapus()}>Hapus</button>
+          <button type="submit" className="btn" disabled={saving}><Icon name="check" />{saving ? "Memproses..." : "Simpan"}</button>
+          <button type="button" className="btn danger" disabled={saving || !selected} onClick={() => void hapus()}><Icon name="trash" />Hapus</button>
           <button type="button" className="btn outline" disabled={saving} onClick={() => void close()}>Batal</button>
         </div>
       </form>

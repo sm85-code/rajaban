@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { api } from "@/lib/api";
 import { ROLE_LABEL } from "@/lib/validate";
+import { Icon } from "./Icons";
 import { Providers, useAuth } from "./Providers";
 
 function currentPath(pathname: string): string {
@@ -41,10 +42,10 @@ function Topbar() {
               <>
                 <span className="who"><strong>{user.displayName}</strong> · {ROLE_LABEL[user.role]}</span>
                 {user.role === "admin" ? <Link className="nav-link" href="/pengguna">Pengguna</Link> : null}
-                <button type="button" className="btn outline sm" onClick={() => void keluar()}>Keluar</button>
+                <button type="button" className="btn outline sm" onClick={() => void keluar()}><Icon name="logout" />Keluar</button>
               </>
             ) : (
-              <Link className="btn sm" href="/masuk">Masuk</Link>
+              <Link className="btn sm" href="/masuk"><Icon name="login" />Masuk</Link>
             )}
           </div>
         </div>

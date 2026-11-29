@@ -66,6 +66,24 @@ describe("hitungIuran", () => {
     expect(hasil.sisa).not.toBe(0);
     expect(hasil.keterangan).toBe("Belum Bayar");
   });
+
+  it("tanpa L/P dan tanpa pembayaran: sisa tidak dihitung dan Belum Bayar", () => {
+    expect(hitungIuran(null, [])).toEqual({
+      tarif: null,
+      bayar: 0,
+      sisa: null,
+      keterangan: "Belum Bayar",
+    });
+  });
+
+  it("tanpa L/P tetapi sudah ada cicilan: sisa tidak dihitung dan Sudah Mencicil", () => {
+    expect(hitungIuran(null, [410_000])).toEqual({
+      tarif: null,
+      bayar: 410_000,
+      sisa: null,
+      keterangan: "Sudah Mencicil",
+    });
+  });
 });
 
 describe("formatRupiah", () => {

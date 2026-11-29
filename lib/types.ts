@@ -17,10 +17,10 @@ export type Cicilan = {
 export type Santri = {
   id: string;
   nama: string;
-  jenisKelamin: JenisKelamin;
-  tingkat: Tingkat;
+  jenisKelamin: JenisKelamin | null;
+  tingkat: Tingkat | null;
   bayar: number;
-  sisa: number;
+  sisa: number | null;
   keterangan: KeteranganIuran;
   cicilan: Cicilan[];
 };

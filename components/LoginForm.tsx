@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { ApiError, api } from "@/lib/api";
 import type { SessionUser } from "@/lib/types";
+import { Icon } from "./Icons";
 import { useAuth } from "./Providers";
 
 function safeNext(value: string | null): string {
@@ -54,7 +55,7 @@ export function LoginForm() {
           <label htmlFor="password">Kata sandi
             <input id="password" type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} />
           </label>
-          <button type="submit" className="btn" disabled={saving}>{saving ? "Memproses..." : "Masuk"}</button>
+          <button type="submit" className="btn" disabled={saving}><Icon name="login" />{saving ? "Memproses..." : "Masuk"}</button>
           <Link className="text-link" href="/">Kembali ke Data Santri</Link>
         </form>
       </div>

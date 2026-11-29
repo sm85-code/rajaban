@@ -119,8 +119,8 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
 
 async function listSantri(env: Env) {
   const santri = await env.DB.prepare(
-    "SELECT id, nama, jenis_kelamin, tingkat FROM santri ORDER BY nama COLLATE NOCASE, id",
-  ).all<{ id: string; nama: string; jenis_kelamin: JenisKelamin; tingkat: Tingkat }>();
+    "SELECT id, nama, jenis_kelamin, tingkat FROM santri ORDER BY urutan, id",
+  ).all<{ id: string; nama: string; jenis_kelamin: JenisKelamin | null; tingkat: Tingkat | null }>();
   const cicilan = await env.DB.prepare(
     "SELECT id, santri_id, tanggal, jumlah FROM cicilan ORDER BY tanggal, created_at, id",
   ).all<{ id: string; santri_id: string; tanggal: string; jumlah: number }>();
@@ -155,9 +155,9 @@ async function createSantri(request: Request, env: Env): Promise<Response> {
   const record = santriInput(body);
   const id = crypto.randomUUID();
   await env.DB.prepare(
-    "INSERT INTO santri (id, nama, jenis_kelamin, tingkat, created_at) VALUES (?, ?, ?, ?, ?)",
+    "INSERT INTO santri (id, nama, jenis_kelamin, tingkat, urutan, created_at) VALUES (?, ?, ?, ?, ?, ?)",
   )
-    .bind(id, record.nama, record.jenisKelamin, record.tingkat, now())
+    .bind(id, record.nama, record.jenisKelamin, record.tingkat, await nextUrutan(env), now())
     .run();
   return json({ ok: true, id }, 201);
 }
@@ -209,15 +209,23 @@ async function deleteCicilan(request: Request, env: Env, id: string): Promise<Re
   return json({ ok: true });
 }
 
-function santriInput(body: unknown): { nama: string; jenisKelamin: JenisKelamin; tingkat: Tingkat } {
+function santriInput(body: unknown): { nama: string; jenisKelamin: JenisKelamin | null; tingkat: Tingkat | null } {
   const record = asRecord(body);
   const nama = parseNama(record.nama);
-  const jenisKelamin = parseJenisKelamin(record.jenisKelamin);
-  const tingkat = parseTingkat(record.tingkat);
   if (!nama) throw new HttpError(400, "Nama wajib diisi.");
-  if (!jenisKelamin) throw new HttpError(400, "Pilih L atau P.");
-  if (!tingkat) throw new HttpError(400, "Pilih tingkat.");
-  return { nama, jenisKelamin, tingkat };
+  return { nama, jenisKelamin: optionalChoice(record.jenisKelamin, parseJenisKelamin, "Pilih L atau P."), tingkat: optionalChoice(record.tingkat, parseTingkat, "Pilih tingkat.") };
+}
+
+function optionalChoice<T extends string>(value: unknown, parse: (value: unknown) => T | null, message: string): T | null {
+  if (value == null || value === "") return null;
+  const parsed = parse(value);
+  if (!parsed) throw new HttpError(400, message);
+  return parsed;
+}
+
+async function nextUrutan(env: Env): Promise<number> {
+  const row = await env.DB.prepare("SELECT COALESCE(MAX(urutan), 0) AS n FROM santri").first<{ n: number }>();
+  return Number(row?.n ?? 0) + 1;
 }
 
 function cicilanInput(body: unknown): { tanggal: string; jumlah: number } {

@@ -6,6 +6,7 @@ import { ApiError, api } from "@/lib/api";
 import type { Pengguna, SessionUser } from "@/lib/types";
 import { ROLE_LABEL, ROLES, type Role } from "@/lib/validate";
 import { Dialog } from "./Dialog";
+import { Icon } from "./Icons";
 import { useAuth, useConfirm, useToast } from "./Providers";
 
 export function PenggunaBoard() {
@@ -78,7 +79,7 @@ export function PenggunaBoard() {
           <h1>Kelola Pengguna</h1>
           <p className="lede">Tambah, ubah, hapus akun, dan atur peran.</p>
         </div>
-        <button type="button" className="btn sm" onClick={() => setEditing("new")}>Tambah Pengguna</button>
+        <button type="button" className="btn sm" onClick={() => setEditing("new")}><Icon name="plus" />Tambah Pengguna</button>
       </div>
       {error ? <p className="alert" role="alert">{error}</p> : null}
       <div className="card">
@@ -102,8 +103,8 @@ export function PenggunaBoard() {
                   <td>{ROLE_LABEL[row.role]}</td>
                   <td>
                     <div className="actions">
-                      <button type="button" className="btn ghost icon-btn" aria-label={`Ubah ${row.username}`} onClick={() => setEditing(row)}>Ubah</button>
-                      <button type="button" className="btn ghost icon-btn" aria-label={`Hapus ${row.username}`} disabled={row.id === user.id} onClick={() => void remove(row)}>Hapus</button>
+                      <button type="button" className="icon-btn" title="Ubah" aria-label={`Ubah ${row.username}`} onClick={() => setEditing(row)}><Icon name="pencil" /></button>
+                      <button type="button" className="icon-btn danger" title="Hapus" aria-label={`Hapus ${row.username}`} disabled={row.id === user.id} onClick={() => void remove(row)}><Icon name="trash" /></button>
                     </div>
                   </td>
                 </tr>
@@ -187,7 +188,7 @@ function UserDialog({
         </label>
         <div className="dialog-actions">
           <button type="button" className="btn outline" disabled={saving} onClick={onClose}>Batal</button>
-          <button type="submit" className="btn" disabled={saving}>{saving ? "Menyimpan..." : "Simpan"}</button>
+          <button type="submit" className="btn" disabled={saving}><Icon name="check" />{saving ? "Menyimpan..." : "Simpan"}</button>
         </div>
       </form>
     </Dialog>

@@ -19,7 +19,7 @@ Next.js (ekspor statis) dilayani sebagai aset Workers. API dan sesi ada di Worke
 
 Kata sandi di-hash dengan PBKDF2-SHA256, 10.000 iterasi, dan garam acak per akun. Jumlah iterasi dipilih agar masuk masih muat di batas CPU 10 ms. Sesi berupa cookie `HttpOnly` + `SameSite=Lax`. Token sesi disimpan sebagai hash SHA-256. Tidak ada kata sandi di repositori.
 
-Iuran laki-laki Rp 410.000, perempuan Rp 510.000. **Bayar** adalah jumlah cicilan. **Sisa** = iuran − Bayar. Tanpa cicilan: Belum Bayar. Ada cicilan dan sisa bukan 0: Sudah Mencicil. Sisa 0: Sudah Lunas. Tingkat: Juz 'Amma atau Bin-Nazhri. L/P dan Tingkat diisi lewat dropdown.
+Iuran laki-laki Rp 410.000, perempuan Rp 510.000. **Bayar** adalah jumlah cicilan. **Sisa** = iuran − Bayar. Tanpa cicilan: Belum Bayar. Ada cicilan dan sisa bukan 0: Sudah Mencicil. Sisa 0: Sudah Lunas. L/P dan Tingkat boleh kosong (opsi "— pilih —"). Jika L/P kosong, Sisa ditampilkan "—" dan Keterangan menjadi Belum Bayar bila belum ada cicilan, atau Sudah Mencicil bila sudah ada. Migrasi `0002` menanam 26 santri Khataman tanpa L/P, Tingkat, dan pembayaran. Admin dan Bendahara Khataman dapat mengubah nama, L/P, Tingkat, serta menghapus santri.
 
 ## Menjalankan lokal
 
