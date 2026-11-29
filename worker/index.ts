@@ -1,4 +1,5 @@
 import { hitungIuran, type JenisKelamin } from "../lib/iuran";
+import { hitungNonKhataman } from "../lib/non-khataman";
 import { hashPassword, verifyPassword } from "../lib/password";
 import {
   canEditKhataman,
@@ -102,8 +103,9 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
   if (method === "POST" && path === "/api/masuk") return login(request, env);
   if (method === "POST" && path === "/api/keluar") return logout(request, env);
   if (method === "GET" && path === "/api/santri") return json({ items: await listSantri(env) });
+  if (method === "GET" && path === "/api/non-khataman") return json({ items: await listNonKhataman(env) });
 
-  if (path.startsWith("/api/santri") || path.startsWith("/api/cicilan") || path.startsWith("/api/pengguna")) {
+  if (path.startsWith("/api/santri") || path.startsWith("/api/cicilan") || path.startsWith("/api/pengguna") || path.startsWith("/api/non-khataman")) {
     // Bearer service tokens are not sent automatically by browsers, so CSRF origin checks do not apply.
     if (!(await serviceUser(request, env))) assertSameOrigin(request);
   }
@@ -114,6 +116,16 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
   const santriId = path.match(new RegExp(`^/api/santri/${santriIdPattern}$`));
   const cicilanId = path.match(/^\/api\/cicilan\/([0-9a-f-]{36})$/);
   const penggunaId = path.match(/^\/api\/pengguna\/([0-9a-f-]{36})$/);
+  const nonId = path.match(/^\/api\/non-khataman\/(non-slot-\d+|[0-9a-f-]{36})$/);
+  const nonPaymentRoute = path.match(/^\/api\/non-khataman\/(non-slot-\d+|[0-9a-f-]{36})\/cicilan$/);
+  const nonPaymentId = path.match(/^\/api\/non-khataman\/cicilan\/([0-9a-f-]{36})$/);
+
+  if (method === "POST" && path === "/api/non-khataman") return createNonKhatamanRow(request, env);
+  if (nonId && method === "PATCH") return updateNonKhatamanName(request, env, nonId[1]);
+  if (nonId && method === "DELETE") return clearNonKhatamanRow(request, env, nonId[1]);
+  if (nonPaymentRoute && method === "POST") return createNonKhatamanPayment(request, env, nonPaymentRoute[1]);
+  if (nonPaymentId && method === "PATCH") return updateNonKhatamanPayment(request, env, nonPaymentId[1]);
+  if (nonPaymentId && method === "DELETE") return deleteNonKhatamanPayment(request, env, nonPaymentId[1]);
 
   if (method === "POST" && path === "/api/santri") return createSantri(request, env);
   if (santriId && method === "PATCH") return updateSantri(request, env, santriId[1]);
@@ -128,6 +140,103 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
   if (penggunaId && method === "DELETE") return deleteUser(request, env, penggunaId[1]);
 
   throw new HttpError(404, "Tidak ditemukan.");
+}
+
+async function listNonKhataman(env: Env) {
+  const students = await env.DB.prepare(
+    "SELECT id, nama, urutan FROM non_khataman_santri ORDER BY urutan, id",
+  ).all<{ id: string; nama: string | null; urutan: number }>();
+  const payments = await env.DB.prepare(
+    "SELECT id, santri_id, tanggal, jumlah FROM non_khataman_cicilan ORDER BY tanggal, created_at, id",
+  ).all<{ id: string; santri_id: string; tanggal: string; jumlah: number }>();
+  const bySantri = new Map<string, { id: string; tanggal: string; jumlah: number }[]>();
+  for (const payment of payments.results) {
+    const list = bySantri.get(payment.santri_id) ?? [];
+    list.push({ id: payment.id, tanggal: payment.tanggal, jumlah: payment.jumlah });
+    bySantri.set(payment.santri_id, list);
+  }
+  return students.results.map((row) => {
+    const cicilan = bySantri.get(row.id) ?? [];
+    return { id: row.id, urutan: row.urutan, nama: row.nama, ...hitungNonKhataman(row.nama, cicilan.map((item) => item.jumlah)), cicilan };
+  });
+}
+
+async function requireNonKhatamanEditor(request: Request, env: Env): Promise<UserRow> {
+  const user = await currentUser(request, env);
+  if (!user) throw new HttpError(401, "Masuk terlebih dahulu.");
+  if (user.role !== "admin" && user.role !== "bendahara_non_khataman") {
+    throw new HttpError(403, "Anda tidak memiliki izin untuk mengubah data Non-Khataman.");
+  }
+  return user;
+}
+
+async function assertNonKhatamanRow(env: Env, id: string, requireName = false) {
+  const row = await env.DB.prepare("SELECT id, nama FROM non_khataman_santri WHERE id = ?")
+    .bind(id).first<{ id: string; nama: string | null }>();
+  if (!row) throw new HttpError(404, "Baris Non-Khataman tidak ditemukan.");
+  if (requireName && !row.nama) throw new HttpError(400, "Isi nama santri terlebih dahulu.");
+  return row;
+}
+
+async function createNonKhatamanRow(request: Request, env: Env): Promise<Response> {
+  await requireNonKhatamanEditor(request, env);
+  const id = crypto.randomUUID();
+  // Atomic slot allocation prevents concurrent editors from assigning the same number.
+  await env.DB.prepare(
+    "INSERT INTO non_khataman_santri (id, urutan, nama, created_at) VALUES (?, (SELECT COALESCE(MAX(urutan), 0) + 1 FROM non_khataman_santri), NULL, ?)",
+  ).bind(id, now()).run();
+  return json({ ok: true, id }, 201);
+}
+
+async function updateNonKhatamanName(request: Request, env: Env, id: string): Promise<Response> {
+  await requireNonKhatamanEditor(request, env);
+  await assertNonKhatamanRow(env, id);
+  const nama = parseNama(asRecord(await readJson(request)).nama);
+  if (!nama) throw new HttpError(400, "Nama wajib diisi.");
+  await env.DB.prepare("UPDATE non_khataman_santri SET nama = ? WHERE id = ?").bind(nama, id).run();
+  return json({ ok: true });
+}
+
+async function clearNonKhatamanRow(request: Request, env: Env, id: string): Promise<Response> {
+  await requireNonKhatamanEditor(request, env);
+  await assertNonKhatamanRow(env, id);
+  // Keep row number stable; clear both name and its payments.
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM non_khataman_cicilan WHERE santri_id = ?").bind(id),
+    env.DB.prepare("UPDATE non_khataman_santri SET nama = NULL WHERE id = ?").bind(id),
+  ]);
+  return json({ ok: true });
+}
+
+async function createNonKhatamanPayment(request: Request, env: Env, santriId: string): Promise<Response> {
+  await requireNonKhatamanEditor(request, env);
+  await assertNonKhatamanRow(env, santriId, true);
+  const payment = cicilanInput(await readJson(request));
+  const id = crypto.randomUUID();
+  await env.DB.prepare("INSERT INTO non_khataman_cicilan (id, santri_id, tanggal, jumlah, created_at) VALUES (?, ?, ?, ?, ?)")
+    .bind(id, santriId, payment.tanggal, payment.jumlah, now()).run();
+  return json({ ok: true, id }, 201);
+}
+
+async function assertNonKhatamanPayment(env: Env, id: string): Promise<void> {
+  const row = await env.DB.prepare("SELECT id FROM non_khataman_cicilan WHERE id = ?").bind(id).first();
+  if (!row) throw new HttpError(404, "Cicilan Non-Khataman tidak ditemukan.");
+}
+
+async function updateNonKhatamanPayment(request: Request, env: Env, id: string): Promise<Response> {
+  await requireNonKhatamanEditor(request, env);
+  await assertNonKhatamanPayment(env, id);
+  const payment = cicilanInput(await readJson(request));
+  await env.DB.prepare("UPDATE non_khataman_cicilan SET tanggal = ?, jumlah = ? WHERE id = ?")
+    .bind(payment.tanggal, payment.jumlah, id).run();
+  return json({ ok: true });
+}
+
+async function deleteNonKhatamanPayment(request: Request, env: Env, id: string): Promise<Response> {
+  await requireNonKhatamanEditor(request, env);
+  await assertNonKhatamanPayment(env, id);
+  await env.DB.prepare("DELETE FROM non_khataman_cicilan WHERE id = ?").bind(id).run();
+  return json({ ok: true });
 }
 
 async function listSantri(env: Env) {
