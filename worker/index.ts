@@ -24,6 +24,11 @@ const LOGIN_LIMIT_IP = 30;
 type Env = {
   DB: D1Database;
   ASSETS: Fetcher;
+  /**
+   * Optional Worker secret: JSON object of service name -> bearer token, e.g. {"chatgpt": "..."}.
+   * A matching `Authorization: Bearer <token>` acts as an Admin named "service:<name>".
+   */
+  RAJABAN_SERVICE_TOKENS?: string;
 };
 
 type UserRow = {
@@ -99,7 +104,8 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
   if (method === "GET" && path === "/api/santri") return json({ items: await listSantri(env) });
 
   if (path.startsWith("/api/santri") || path.startsWith("/api/cicilan") || path.startsWith("/api/pengguna")) {
-    assertSameOrigin(request);
+    // Bearer service tokens are not sent automatically by browsers, so CSRF origin checks do not apply.
+    if (!(await serviceUser(request, env))) assertSameOrigin(request);
   }
 
   // New rows use crypto.randomUUID(); migration 0002 seeded santri as seed-01 .. seed-26.
@@ -439,7 +445,56 @@ function toPublic(user: UserRow) {
   return { id: user.id, username: user.username, displayName: user.display_name, role: user.role };
 }
 
+const serviceCache = new WeakMap<Request, UserRow | null>();
+
+/** Resolve `Authorization: Bearer <token>` against RAJABAN_SERVICE_TOKENS (constant-time compare). */
+async function serviceUser(request: Request, env: Env): Promise<UserRow | null> {
+  if (serviceCache.has(request)) return serviceCache.get(request) ?? null;
+  let user: UserRow | null = null;
+  const header = request.headers.get("Authorization");
+  if (header?.startsWith("Bearer ")) {
+    const presented = header.slice(7).trim();
+    if (presented) {
+      const presentedHash = await sha256Hex(presented);
+      for (const [name, token] of serviceTokens(env)) {
+        if (timingSafeEqual(presentedHash, await sha256Hex(token)) && !user) {
+          user = { id: `service:${name}`, username: name, display_name: `Layanan ${name}`, role: "admin" };
+        }
+      }
+      if (!user) throw new HttpError(401, "Token layanan tidak valid.");
+      if (request.method !== "GET") {
+        console.log(JSON.stringify({ message: "service write", actor: user.id, method: request.method, path: new URL(request.url).pathname }));
+      }
+    }
+  }
+  serviceCache.set(request, user);
+  return user;
+}
+
+function serviceTokens(env: Env): [string, string][] {
+  if (!env.RAJABAN_SERVICE_TOKENS) return [];
+  try {
+    const parsed = JSON.parse(env.RAJABAN_SERVICE_TOKENS) as unknown;
+    return Object.entries(asRecord(parsed)).filter(
+      (entry): entry is [string, string] =>
+        /^[a-z0-9_-]{1,32}$/.test(entry[0]) && typeof entry[1] === "string" && entry[1].length >= 32,
+    );
+  } catch {
+    console.error(JSON.stringify({ message: "RAJABAN_SERVICE_TOKENS is not valid JSON" }));
+    return [];
+  }
+}
+
+function timingSafeEqual(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
 async function currentUser(request: Request, env: Env): Promise<UserRow | null> {
+  const service = await serviceUser(request, env);
+  if (service) return service;
   const token = readCookie(request, SESSION_COOKIE);
   if (!token) return null;
   const row = await env.DB.prepare(
