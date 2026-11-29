@@ -59,7 +59,9 @@ Yang kedua juga menanam 26 santri Khataman. Wrangler mencatat migrasi yang sudah
 
 ### 3. Secrets
 
-Tidak ada secret Worker dan tidak ada token GitHub yang wajib. Deploy produksi memakai Cloudflare Workers Builds (integrasi Git), bukan `CLOUDFLARE_API_TOKEN`. Jangan menaruh kata sandi di repositori.
+Secret Worker opsional `RAJABAN_SERVICE_TOKENS`: objek JSON `{"nama-layanan": "token minimal 32 karakter"}`. Permintaan dengan `Authorization: Bearer <token>` yang cocok diperlakukan sebagai Admin bernama `service:<nama-layanan>` (dipakai AI Business Tools untuk ChatGPT); setiap tulis dicatat di log Worker dengan nama layanan itu. Tanpa secret ini, token bearer selalu ditolak.
+
+Tidak ada token GitHub yang wajib. Deploy produksi memakai Cloudflare Workers Builds (integrasi Git), bukan `CLOUDFLARE_API_TOKEN`. Jangan menaruh kata sandi di repositori.
 
 ### 4. Deploy dengan Workers Builds
 
