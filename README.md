@@ -1,4 +1,5 @@
 # Rajaban
+<!-- mcp probe -->
 
 Pencatatan iuran kegiatan **Peringatan Isra' Mi'raj Nabi Muhammad SAW, Haul Masyayikh, dan Khotmil Qur'an wal Kutub Pondok Pesantren Bani Husen Pangandaran**. Antarmuka berbahasa Indonesia. Aplikasi berjalan di Cloudflare Workers (paket gratis) dengan database D1. Tidak ada proses di VPS.
 
