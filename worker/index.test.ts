@@ -8,12 +8,6 @@ const env = {
   ASSETS: { fetch: () => Promise.resolve(new Response("asset")) },
 };
 
-const ctx = {
-  waitUntil() {},
-  passThroughOnException() {},
-  props: {},
-} as unknown as ExecutionContext;
-
 async function request(path: string, method: string, body?: Record<string, unknown>) {
   const init: RequestInit = {
     method,
@@ -24,7 +18,7 @@ async function request(path: string, method: string, body?: Record<string, unkno
     },
   };
   if (body) init.body = JSON.stringify(body);
-  const response = await worker.fetch(new Request(`${ORIGIN}${path}`, init), env, ctx);
+  const response = await worker.fetch(new Request(`${ORIGIN}${path}`, init), env);
   return { status: response.status, body: (await response.json()) as { error?: string } };
 }
 
