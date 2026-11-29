@@ -3,6 +3,7 @@ import { Libre_Baskerville, Source_Sans_3 } from "next/font/google";
 import { Shell } from "@/components/Shell";
 import "./globals.css";
 import "./visual-refinement.css";
+import "./table-compact.css";
 
 const display = Libre_Baskerville({
   subsets: ["latin"],
