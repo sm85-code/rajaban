@@ -12,6 +12,7 @@ import {
   parseTanggal,
   parseTingkat,
   parseUsername,
+  uppercaseNama,
   type Role,
   type Tingkat,
 } from "../lib/validate";
@@ -162,7 +163,7 @@ async function listNonKhataman(env: Env) {
   }
   return students.results.map((row) => {
     const cicilan = bySantri.get(row.id) ?? [];
-    return { id: row.id, urutan: row.urutan, nama: row.nama, ...hitungNonKhataman(row.nama, cicilan.map((item) => item.jumlah)), cicilan };
+    return { id: row.id, urutan: row.urutan, nama: row.nama == null ? null : uppercaseNama(row.nama), ...hitungNonKhataman(row.nama, cicilan.map((item) => item.jumlah)), cicilan };
   });
 }
 
@@ -265,7 +266,7 @@ async function listSantri(env: Env) {
     );
     return {
       id: row.id,
-      nama: row.nama,
+      nama: uppercaseNama(row.nama),
       jenisKelamin: row.jenis_kelamin,
       tingkat: row.tingkat,
       bayar: hasil.bayar,

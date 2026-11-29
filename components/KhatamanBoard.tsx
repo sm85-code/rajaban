@@ -5,7 +5,7 @@ import { ApiError, api } from "@/lib/api";
 import { hitungIuran } from "@/lib/iuran";
 import type { Santri } from "@/lib/types";
 import { formatNominalInput, formatRupiah, formatTanggal } from "@/lib/uang";
-import { JENIS_KELAMIN_OPTIONS, TINGKAT_OPTIONS, canEditKhataman, parseJumlah, parseTanggal, type JenisKelamin, type Tingkat } from "@/lib/validate";
+import { JENIS_KELAMIN_OPTIONS, TINGKAT_OPTIONS, canEditKhataman, parseJumlah, parseTanggal, uppercaseNama, type JenisKelamin, type Tingkat } from "@/lib/validate";
 import { Dialog } from "./Dialog";
 import { NonKhatamanBoard } from "./NonKhatamanBoard";
 import { Icon } from "./Icons";
@@ -134,7 +134,7 @@ export function KhatamanBoard() {
                       {rows.map((row, index) => (
                         <tr key={row.id}>
                           <td className="sticky-no num">{index + 1}</td>
-                          <td className="sticky-nama nama">{row.nama}</td>
+                          <td className="sticky-nama nama">{uppercaseNama(row.nama)}</td>
                           <td>{row.jenisKelamin ?? "—"}</td>
                           <td>{row.tingkat ?? "—"}</td>
                           <td className="num">
@@ -294,7 +294,7 @@ function SantriDialog({
       <form className="form-grid" onSubmit={(event) => void save(event)} onChange={() => setDirty(true)}>
         {error ? <p className="alert" role="alert">{error}</p> : null}
         <label htmlFor="santri-nama">Nama
-          <input id="santri-nama" required maxLength={120} value={nama} onChange={(event) => setNama(event.target.value)} autoFocus />
+          <input id="santri-nama" required maxLength={120} value={nama} onChange={(event) => setNama(uppercaseNama(event.target.value))} autoFocus />
         </label>
         <label htmlFor="santri-lp">L/P
           <select id="santri-lp" value={jenisKelamin} onChange={(event) => setJenisKelamin(event.target.value as JenisKelamin | "")}>
