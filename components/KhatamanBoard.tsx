@@ -12,9 +12,6 @@ import { useAuth, useConfirm, useToast } from "./Providers";
 type SortKey = "nama" | "jenisKelamin" | "tingkat" | "bayar" | "sisa" | "keterangan";
 type Tab = "khataman" | "non";
 
-const EVENT =
-  "Peringatan Isra' Mi'raj Nabi Muhammad SAW, Haul Masyayikh, dan Khotmil Qur'an wal Kutub Pondok Pesantren Bani Husen Pangandaran";
-
 export function KhatamanBoard() {
   const { user } = useAuth();
   const notify = useToast();
@@ -89,9 +86,8 @@ export function KhatamanBoard() {
   return (
     <div className="page">
       <header className="page-head">
-        <p className="eyebrow">Pondok Pesantren Bani Husen Pangandaran</p>
         <h1>Data Santri</h1>
-        <p className="event-name">{EVENT}</p>
+        <p className="lede">Catatan iuran khataman santri.</p>
       </header>
       <div className="tab-strip" role="tablist" aria-label="Data Santri">
         <button type="button" className={tab === "khataman" ? "btn sm" : "btn outline sm"} role="tab" aria-selected={tab === "khataman"} onClick={() => setTab("khataman")}>Khataman</button>
@@ -153,7 +149,7 @@ export function KhatamanBoard() {
                             ) : formatRupiah(row.bayar)}
                           </td>
                           <td className="num">{formatRupiah(row.sisa)}</td>
-                          <td className={statusClass(row.keterangan)}>{row.keterangan}</td>
+                          <td><span className={badgeClass(row.keterangan)}>{row.keterangan}</span></td>
                           {canEdit ? (
                             <td>
                               <div className="actions">
@@ -243,10 +239,10 @@ function SortHead({
   );
 }
 
-function statusClass(keterangan: Santri["keterangan"]): string {
-  if (keterangan === "Sudah Lunas") return "status-lunas";
-  if (keterangan === "Sudah Mencicil") return "status-cicil";
-  return "status-belum";
+function badgeClass(keterangan: Santri["keterangan"]): string {
+  if (keterangan === "Sudah Lunas") return "badge badge-lunas";
+  if (keterangan === "Sudah Mencicil") return "badge badge-cicil";
+  return "badge badge-belum";
 }
 
 function SantriDialog({

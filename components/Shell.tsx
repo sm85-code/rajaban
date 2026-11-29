@@ -23,23 +23,31 @@ function Topbar() {
   }
 
   return (
-    <header className="topbar">
+    <header className="site-header">
       <a className="skip" href="#isi">Lewati ke isi</a>
-      <Link className="brand" href="/">Rajaban</Link>
-      <nav className="nav" aria-label="Menu utama">
-        <Link href="/" aria-current={pathname === "/" ? "page" : undefined}>Data Santri</Link>
-        <Link href="/menu-2" aria-current={pathname === "/menu-2" ? "page" : undefined}>Menu 2</Link>
-      </nav>
-      <div className="account">
-        {loading ? null : user ? (
-          <>
-            <span className="who"><strong>{user.displayName}</strong> · {ROLE_LABEL[user.role]}</span>
-            {user.role === "admin" ? <Link className="nav-link" href="/pengguna">Pengguna</Link> : null}
-            <button type="button" className="btn outline sm" onClick={() => void keluar()}>Keluar</button>
-          </>
-        ) : (
-          <Link className="btn sm" href="/masuk">Masuk</Link>
-        )}
+      <div className="header-inner">
+        <div className="header-titles">
+          <Link className="brand" href="/">Rajaban</Link>
+          <p className="kicker">Pondok Pesantren Bani Husen Pangandaran</p>
+          <p className="event-title">Peringatan Isra&apos; Mi&apos;raj Nabi Muhammad SAW, Haul Masyayikh, dan Khotmil Qur&apos;an wal Kutub</p>
+        </div>
+        <div className="header-tools">
+          <nav className="nav" aria-label="Menu utama">
+            <Link href="/" aria-current={pathname === "/" ? "page" : undefined}>Data Santri</Link>
+            <Link href="/menu-2" aria-current={pathname === "/menu-2" ? "page" : undefined}>Menu 2</Link>
+          </nav>
+          <div className="account">
+            {loading ? null : user ? (
+              <>
+                <span className="who"><strong>{user.displayName}</strong> · {ROLE_LABEL[user.role]}</span>
+                {user.role === "admin" ? <Link className="nav-link" href="/pengguna">Pengguna</Link> : null}
+                <button type="button" className="btn outline sm" onClick={() => void keluar()}>Keluar</button>
+              </>
+            ) : (
+              <Link className="btn sm" href="/masuk">Masuk</Link>
+            )}
+          </div>
+        </div>
       </div>
     </header>
   );

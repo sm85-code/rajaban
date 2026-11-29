@@ -1,6 +1,21 @@
 import type { Metadata, Viewport } from "next";
+import { Libre_Baskerville, Source_Sans_3 } from "next/font/google";
 import { Shell } from "@/components/Shell";
 import "./globals.css";
+
+const display = Libre_Baskerville({
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  variable: "--font-display",
+  display: "swap",
+});
+
+const sans = Source_Sans_3({
+  subsets: ["latin"],
+  weight: ["400", "600", "700"],
+  variable: "--font-sans",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "Rajaban — Bani Husen Pangandaran",
@@ -15,8 +30,8 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id">
-      <body>
+    <html lang="id" className={`${display.variable} ${sans.variable}`}>
+      <body className={sans.className}>
         <Shell>{children}</Shell>
       </body>
     </html>
