@@ -1,7 +1,7 @@
-export default function MenuDuaPage() {
+export default function AnggaranBelanjaPage() {
   return (
     <div className="page">
-      <h1>Menu 2</h1>
+      <h1>Anggaran &amp; Belanja</h1>
       <p className="placeholder">Segera hadir</p>
     </div>
   );

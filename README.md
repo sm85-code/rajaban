@@ -2,7 +2,7 @@
 
 Pencatatan iuran kegiatan **Peringatan Isra' Mi'raj Nabi Muhammad SAW, Haul Masyayikh, dan Khotmil Qur'an wal Kutub Pondok Pesantren Bani Husen Pangandaran**. Antarmuka berbahasa Indonesia. Aplikasi berjalan di Cloudflare Workers (paket gratis) dengan database D1. Tidak ada proses di VPS.
 
-Halaman publik menampilkan tab **Khataman** dan **Non-Khataman** (dua tabel terpisah). **Menu 2** masih bertuliskan "Segera hadir". Non-Khataman memiliki 50 baris bernomor awal yang namanya kosong, tanpa kolom L/P atau Tingkat. Iurannya Rp50.000 per nama yang terisi, dilengkapi cicilan dan status pembayaran. Hak edit diatur secara terpisah untuk Bendahara Non-Khataman dan Admin.
+Halaman publik menampilkan menu **Catatan Iuran** dengan tab **Khataman** dan **Non-Khataman** (dua tabel terpisah). Menu **Anggaran & Belanja** masih bertuliskan "Segera hadir" dan hanya dapat diakses oleh pengguna yang login. Tautannya tersembunyi bagi publik dan jalur halaman statis dilindungi pemeriksaan sesi pada Cloudflare Worker. Non-Khataman memiliki 50 baris bernomor awal yang namanya kosong, tanpa kolom L/P atau Tingkat. Iurannya Rp50.000 per nama yang terisi, dilengkapi cicilan dan status pembayaran. Hak edit diatur secara terpisah untuk Bendahara Non-Khataman dan Admin.
 
 ## Tumpukan
 

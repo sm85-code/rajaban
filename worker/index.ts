@@ -59,6 +59,11 @@ export default {
         logRequest(request, url, response.status, started);
         return response;
       }
+      if (isBudgetPath(url.pathname)) {
+        const response = await serveProtectedBudget(request, env);
+        logRequest(request, url, response.status, started);
+        return response;
+      }
       if (!url.pathname.startsWith("/api/")) {
         return env.ASSETS.fetch(request);
       }
@@ -686,6 +691,22 @@ function now(): number {
 
 function isUniqueError(error: unknown): boolean {
   return error instanceof Error && /unique/i.test(error.message);
+}
+
+/** Guard the exported static page at the Worker edge, not only in React navigation. */
+function isBudgetPath(pathname: string): boolean {
+  const path = pathname.replace(/\/+$/, "") || "/";
+  return path === "/menu-2" || path === "/menu-2/index.html" || path === "/menu-2.html";
+}
+
+async function serveProtectedBudget(request: Request, env: Env): Promise<Response> {
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });
+  }
+  if (!(await currentUser(request, env))) {
+    return Response.redirect(new URL("/masuk/", request.url), 302);
+  }
+  return env.ASSETS.fetch(request);
 }
 
 function isSetupPath(pathname: string): boolean {
