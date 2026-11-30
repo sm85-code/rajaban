@@ -18,6 +18,7 @@ export type Santri = {
   id: string;
   nama: string;
   jenisKelamin: JenisKelamin | null;
+  namaOrangTua: string | null;
   tingkat: Tingkat | null;
   bayar: number;
   sisa: number | null;

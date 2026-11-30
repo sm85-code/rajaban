@@ -61,6 +61,13 @@ export function parseNama(value: unknown): string | null {
   return uppercaseNama(name);
 }
 
+/** An optional parent's name, normalized before storage. */
+export function parseNamaOrangTua(value: unknown): string | null {
+  if (value == null || value === "") return null;
+  if (typeof value !== "string") return null;
+  return parseNama(value);
+}
+
 export function parseUsername(value: unknown): string | null {
   if (typeof value !== "string") return null;
   const username = value.trim().toLowerCase();
