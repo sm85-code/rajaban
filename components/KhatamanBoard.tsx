@@ -12,7 +12,7 @@ import { NonKhatamanBoard } from "./NonKhatamanBoard";
 import { Icon } from "./Icons";
 import { useAuth, useConfirm, useToast } from "./Providers";
 
-type SortKey = "nama" | "jenisKelamin" | "tingkat" | "bayar" | "sisa" | "keterangan";
+type SortKey = "nama" | "jenisKelamin" | "namaOrangTua" | "tingkat" | "bayar" | "sisa" | "keterangan";
 type Tab = "khataman" | "non";
 
 export function KhatamanBoard() {
@@ -76,7 +76,7 @@ export function KhatamanBoard() {
   }
 
   const cicilan = rows.find((row) => row.id === cicilanId) ?? null;
-  const columns = canEdit ? 8 : 7;
+  const columns = canEdit ? 9 : 8;
 
   return (
     <div className="page">
@@ -110,6 +110,7 @@ export function KhatamanBoard() {
                         <th className="sticky-no">No.</th>
                         <SortHead label="Nama" sortKey="nama" sort={sort} onSort={toggleSort} className="sticky-nama" />
                         <SortHead label="L/P" sortKey="jenisKelamin" sort={sort} onSort={toggleSort} />
+                        <SortHead label="Nama Orang Tua" sortKey="namaOrangTua" sort={sort} onSort={toggleSort} />
                         <SortHead label="Tingkat" sortKey="tingkat" sort={sort} onSort={toggleSort} />
                         <SortHead label="Bayar" sortKey="bayar" sort={sort} onSort={toggleSort} align="right" />
                         <SortHead label="Sisa" sortKey="sisa" sort={sort} onSort={toggleSort} align="right" />
@@ -123,6 +124,7 @@ export function KhatamanBoard() {
                           <td className="sticky-no num">{index + 1}</td>
                           <td className="sticky-nama nama">{uppercaseNama(row.nama)}</td>
                           <td>{row.jenisKelamin ?? "—"}</td>
+                          <td className="nama">{row.namaOrangTua ? uppercaseNama(row.namaOrangTua) : "—"}</td>
                           <td>{row.tingkat?.toLocaleUpperCase("id-ID") ?? "—"}</td>
                           <td className="num">
                             {canEdit ? (
@@ -156,6 +158,7 @@ export function KhatamanBoard() {
                         <tr>
                           <td className="sticky-no" />
                           <td className="sticky-nama">TOTAL</td>
+                          <td />
                           <td />
                           <td />
                           <td className="num">{formatRupiah(totals.bayar)}</td>
@@ -241,6 +244,7 @@ function SantriDialog({
   const confirm = useConfirm();
   const [nama, setNama] = useState(santri?.nama ?? "");
   const [jenisKelamin, setJenisKelamin] = useState<JenisKelamin | "">(santri?.jenisKelamin ?? "");
+  const [namaOrangTua, setNamaOrangTua] = useState(santri?.namaOrangTua ?? "");
   const [tingkat, setTingkat] = useState<Tingkat | "">(santri?.tingkat ?? "");
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -266,7 +270,7 @@ function SantriDialog({
     setSaving(true);
     setError("");
     try {
-      const payload = { nama: nama.trim(), jenisKelamin, tingkat };
+      const payload = { nama: nama.trim(), jenisKelamin, namaOrangTua: namaOrangTua.trim(), tingkat };
       if (santri) await api(`/api/santri/${santri.id}`, { method: "PATCH", body: JSON.stringify(payload) });
       else await api("/api/santri", { method: "POST", body: JSON.stringify(payload) });
       await onSaved("Data santri berhasil disimpan");
@@ -288,6 +292,9 @@ function SantriDialog({
             <option value="">— pilih —</option>
             {JENIS_KELAMIN_OPTIONS.map((option) => <option key={option} value={option}>{option}</option>)}
           </select>
+        </label>
+        <label htmlFor="santri-orang-tua">Nama Orang Tua
+          <input id="santri-orang-tua" maxLength={120} value={namaOrangTua} onChange={(event) => setNamaOrangTua(uppercaseNama(event.target.value))} placeholder="Nama orang tua (opsional)" />
         </label>
         <label htmlFor="santri-tingkat">Tingkat
           <select id="santri-tingkat" value={tingkat} onChange={(event) => setTingkat(event.target.value as Tingkat | "")}>

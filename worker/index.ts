@@ -7,6 +7,7 @@ import {
   parseJenisKelamin,
   parseJumlah,
   parseNama,
+  parseNamaOrangTua,
   parsePassword,
   parseRole,
   parseTanggal,
@@ -247,8 +248,8 @@ async function deleteNonKhatamanPayment(request: Request, env: Env, id: string):
 
 async function listSantri(env: Env) {
   const santri = await env.DB.prepare(
-    "SELECT id, nama, jenis_kelamin, tingkat FROM santri ORDER BY urutan, id",
-  ).all<{ id: string; nama: string; jenis_kelamin: JenisKelamin | null; tingkat: Tingkat | null }>();
+    "SELECT id, nama, jenis_kelamin, nama_orang_tua, tingkat FROM santri ORDER BY urutan, id",
+  ).all<{ id: string; nama: string; jenis_kelamin: JenisKelamin | null; nama_orang_tua: string | null; tingkat: Tingkat | null }>();
   const cicilan = await env.DB.prepare(
     "SELECT id, santri_id, tanggal, jumlah FROM cicilan ORDER BY tanggal, created_at, id",
   ).all<{ id: string; santri_id: string; tanggal: string; jumlah: number }>();
@@ -268,6 +269,7 @@ async function listSantri(env: Env) {
       id: row.id,
       nama: uppercaseNama(row.nama),
       jenisKelamin: row.jenis_kelamin,
+      namaOrangTua: row.nama_orang_tua ? uppercaseNama(row.nama_orang_tua) : null,
       tingkat: row.tingkat,
       bayar: hasil.bayar,
       sisa: hasil.sisa,
@@ -283,9 +285,9 @@ async function createSantri(request: Request, env: Env): Promise<Response> {
   const record = santriInput(body);
   const id = crypto.randomUUID();
   await env.DB.prepare(
-    "INSERT INTO santri (id, nama, jenis_kelamin, tingkat, urutan, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+    "INSERT INTO santri (id, nama, jenis_kelamin, nama_orang_tua, tingkat, urutan, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
   )
-    .bind(id, record.nama, record.jenisKelamin, record.tingkat, await nextUrutan(env), now())
+    .bind(id, record.nama, record.jenisKelamin, record.namaOrangTua, record.tingkat, await nextUrutan(env), now())
     .run();
   return json({ ok: true, id }, 201);
 }
@@ -294,8 +296,8 @@ async function updateSantri(request: Request, env: Env, id: string): Promise<Res
   await requireEditor(request, env);
   await assertSantri(env, id);
   const record = santriInput(await readJson(request));
-  await env.DB.prepare("UPDATE santri SET nama = ?, jenis_kelamin = ?, tingkat = ? WHERE id = ?")
-    .bind(record.nama, record.jenisKelamin, record.tingkat, id)
+  await env.DB.prepare("UPDATE santri SET nama = ?, jenis_kelamin = ?, nama_orang_tua = ?, tingkat = ? WHERE id = ?")
+    .bind(record.nama, record.jenisKelamin, record.namaOrangTua, record.tingkat, id)
     .run();
   return json({ ok: true });
 }
@@ -337,11 +339,15 @@ async function deleteCicilan(request: Request, env: Env, id: string): Promise<Re
   return json({ ok: true });
 }
 
-function santriInput(body: unknown): { nama: string; jenisKelamin: JenisKelamin | null; tingkat: Tingkat | null } {
+function santriInput(body: unknown): { nama: string; jenisKelamin: JenisKelamin | null; namaOrangTua: string | null; tingkat: Tingkat | null } {
   const record = asRecord(body);
   const nama = parseNama(record.nama);
   if (!nama) throw new HttpError(400, "Nama wajib diisi.");
-  return { nama, jenisKelamin: optionalChoice(record.jenisKelamin, parseJenisKelamin, "Pilih L atau P."), tingkat: optionalChoice(record.tingkat, parseTingkat, "Pilih tingkat.") };
+  const namaOrangTua = parseNamaOrangTua(record.namaOrangTua);
+  if (record.namaOrangTua != null && String(record.namaOrangTua).trim() !== "" && !namaOrangTua) {
+    throw new HttpError(400, "Nama orang tua maksimal 120 karakter.");
+  }
+  return { nama, namaOrangTua, jenisKelamin: optionalChoice(record.jenisKelamin, parseJenisKelamin, "Pilih L atau P."), tingkat: optionalChoice(record.tingkat, parseTingkat, "Pilih tingkat.") };
 }
 
 function optionalChoice<T extends string>(value: unknown, parse: (value: unknown) => T | null, message: string): T | null {

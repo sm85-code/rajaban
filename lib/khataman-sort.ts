@@ -1,6 +1,6 @@
 import type { Santri } from "./types";
 
-export type KhatamanSortKey = "nama" | "jenisKelamin" | "tingkat" | "bayar" | "sisa" | "keterangan";
+export type KhatamanSortKey = "nama" | "jenisKelamin" | "namaOrangTua" | "tingkat" | "bayar" | "sisa" | "keterangan";
 export type KhatamanSort = { key: KhatamanSortKey | null; desc: boolean };
 
 /** Default: alphabetical tingkat, then name within each tingkat. */

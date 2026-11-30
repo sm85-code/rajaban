@@ -3,7 +3,7 @@ import { sortSantriKhataman } from "./khataman-sort";
 import type { Santri } from "./types";
 
 const make = (id: string, nama: string, tingkat: Santri["tingkat"]): Santri => ({
-  id, nama, tingkat, jenisKelamin: null, bayar: 0, sisa: null,
+  id, nama, tingkat, jenisKelamin: null, namaOrangTua: null, bayar: 0, sisa: null,
   keterangan: "Belum Bayar", cicilan: [],
 });
 
