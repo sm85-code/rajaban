@@ -3,7 +3,7 @@ import type { Santri } from "./types";
 export type KhatamanSortKey = "nama" | "jenisKelamin" | "tingkat" | "bayar" | "sisa" | "keterangan";
 export type KhatamanSort = { key: KhatamanSortKey | null; desc: boolean };
 
-/** Default: alphabetical name, then tingkat for duplicate names. */
+/** Default: alphabetical tingkat, then name within each tingkat. */
 export function sortSantriKhataman(items: Santri[], sort: KhatamanSort): Santri[] {
   const copy = [...items];
   const key = sort.key;
@@ -11,7 +11,7 @@ export function sortSantriKhataman(items: Santri[], sort: KhatamanSort): Santri[
     (a ?? "").localeCompare(b ?? "", "id", { sensitivity: "base" });
   copy.sort((a, b) => {
     if (!key) {
-      return compareText(a.nama, b.nama) || compareText(a.tingkat, b.tingkat);
+      return compareText(a.tingkat, b.tingkat) || compareText(a.nama, b.nama);
     }
     let comparison: number;
     if (key === "bayar" || key === "sisa") {

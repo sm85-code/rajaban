@@ -24,7 +24,7 @@ export function KhatamanBoard() {
   const [items, setItems] = useState<Santri[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [sort, setSort] = useState<{ key: SortKey | null; desc: boolean }>({ key: "nama", desc: false });
+  const [sort, setSort] = useState<{ key: SortKey | null; desc: boolean }>({ key: "tingkat", desc: false });
   const [santriForm, setSantriForm] = useState<Santri | "new" | null>(null);
   const [cicilanId, setCicilanId] = useState<string | null>(null);
 
