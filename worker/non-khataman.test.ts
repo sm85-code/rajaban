@@ -20,7 +20,7 @@ function mockEnv(role?: "admin" | "bendahara_khataman" | "bendahara_non_khataman
         async all() {
           calls.push({ sql, args: statement.args });
           if (sql.includes("FROM non_khataman_santri")) return { results: [
-            { id: "non-slot-01", urutan: 1, nama: null }, { id: "non-slot-02", urutan: 2, nama: "A" },
+            { id: "non-slot-01", urutan: 1, nama: null, jenjang: null }, { id: "non-slot-02", urutan: 2, nama: "A", jenjang: "ULA" },
           ] };
           return { results: [] };
         },
@@ -44,10 +44,10 @@ describe("Non-Khataman endpoints", () => {
     const { env } = mockEnv();
     const { status, body } = await send(env, "/api/non-khataman");
     expect(status).toBe(200);
-    const rows = body.items as { nama: string | null; sisa: number | null }[];
+    const rows = body.items as { nama: string | null; jenjang: string | null; sisa: number | null }[];
     expect(rows).toHaveLength(2);
     expect(rows[0]).toMatchObject({ nama: null, sisa: null });
-    expect(rows[1]).toMatchObject({ nama: "A", sisa: 50_000 });
+    expect(rows[1]).toMatchObject({ nama: "A", jenjang: "ULA", sisa: 50_000 });
   });
   it("prevents unauthenticated edits", async () => {
     const { env } = mockEnv();

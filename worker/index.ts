@@ -151,8 +151,8 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
 
 async function listNonKhataman(env: Env) {
   const students = await env.DB.prepare(
-    "SELECT id, nama, urutan FROM non_khataman_santri ORDER BY urutan, id",
-  ).all<{ id: string; nama: string | null; urutan: number }>();
+    "SELECT id, nama, jenjang, urutan FROM non_khataman_santri ORDER BY urutan, id",
+  ).all<{ id: string; nama: string | null; jenjang: "ULA" | "WUSTHO" | null; urutan: number }>();
   const payments = await env.DB.prepare(
     "SELECT id, santri_id, tanggal, jumlah FROM non_khataman_cicilan ORDER BY tanggal, created_at, id",
   ).all<{ id: string; santri_id: string; tanggal: string; jumlah: number }>();
@@ -164,7 +164,7 @@ async function listNonKhataman(env: Env) {
   }
   return students.results.map((row) => {
     const cicilan = bySantri.get(row.id) ?? [];
-    return { id: row.id, urutan: row.urutan, nama: row.nama == null ? null : uppercaseNama(row.nama), ...hitungNonKhataman(row.nama, cicilan.map((item) => item.jumlah)), cicilan };
+    return { id: row.id, urutan: row.urutan, nama: row.nama == null ? null : uppercaseNama(row.nama), jenjang: row.jenjang ?? null, ...hitungNonKhataman(row.nama, cicilan.map((item) => item.jumlah)), cicilan };
   });
 }
 
@@ -198,9 +198,12 @@ async function createNonKhatamanRow(request: Request, env: Env): Promise<Respons
 async function updateNonKhatamanName(request: Request, env: Env, id: string): Promise<Response> {
   await requireNonKhatamanEditor(request, env);
   await assertNonKhatamanRow(env, id);
-  const nama = parseNama(asRecord(await readJson(request)).nama);
+  const body = asRecord(await readJson(request));
+  const nama = parseNama(body.nama);
   if (!nama) throw new HttpError(400, "Nama wajib diisi.");
-  await env.DB.prepare("UPDATE non_khataman_santri SET nama = ? WHERE id = ?").bind(nama, id).run();
+  const jenjang = body.jenjang == null || body.jenjang === "" ? null : body.jenjang;
+  if (jenjang !== null && jenjang !== "ULA" && jenjang !== "WUSTHO") throw new HttpError(400, "Jenjang harus ULA atau WUSTHO.");
+  await env.DB.prepare("UPDATE non_khataman_santri SET nama = ?, jenjang = ? WHERE id = ?").bind(nama, jenjang, id).run();
   return json({ ok: true });
 }
 
@@ -210,7 +213,7 @@ async function clearNonKhatamanRow(request: Request, env: Env, id: string): Prom
   // Keep row number stable; clear both name and its payments.
   await env.DB.batch([
     env.DB.prepare("DELETE FROM non_khataman_cicilan WHERE santri_id = ?").bind(id),
-    env.DB.prepare("UPDATE non_khataman_santri SET nama = NULL WHERE id = ?").bind(id),
+    env.DB.prepare("UPDATE non_khataman_santri SET nama = NULL, jenjang = NULL WHERE id = ?").bind(id),
   ]);
   return json({ ok: true });
 }

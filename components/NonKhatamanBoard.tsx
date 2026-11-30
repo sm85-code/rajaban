@@ -14,12 +14,13 @@ type NonSantri = {
   id: string;
   urutan: number;
   nama: string | null;
+  jenjang: "ULA" | "WUSTHO" | null;
   bayar: number;
   sisa: number | null;
   keterangan: "Belum Bayar" | "Sudah Mencicil" | "Sudah Lunas";
   cicilan: Cicilan[];
 };
-type SortKey = "nama" | "bayar" | "sisa" | "keterangan";
+type SortKey = "nama" | "jenjang" | "bayar" | "sisa" | "keterangan";
 
 export function NonKhatamanBoard() {
   const { user } = useAuth();
@@ -65,10 +66,10 @@ export function NonKhatamanBoard() {
   function toggleSort(key: SortKey) {
     setSort((old) => ({ key, desc: old.key === key ? !old.desc : false }));
   }
-  async function saveNama(row: NonSantri, nama: string) {
-    await api(`/api/non-khataman/${row.id}`, { method: "PATCH", body: JSON.stringify({ nama }) });
+  async function saveNama(row: NonSantri, nama: string, jenjang: NonSantri["jenjang"]) {
+    await api(`/api/non-khataman/${row.id}`, { method: "PATCH", body: JSON.stringify({ nama, jenjang }) });
     setEditRow(null);
-    notify("Nama santri berhasil disimpan");
+    notify("Data santri berhasil disimpan");
     await load();
   }
   async function clearNama(row: NonSantri) {
@@ -109,6 +110,9 @@ export function NonKhatamanBoard() {
                     <th className="sticky-nama" aria-sort={sort.key === "nama" ? sort.desc ? "descending" : "ascending" : "none"}>
                       <button className="sort-btn" type="button" onClick={() => toggleSort("nama")}>Nama ↕</button>
                     </th>
+                    <th aria-sort={sort.key === "jenjang" ? sort.desc ? "descending" : "ascending" : "none"}>
+                      <button className="sort-btn" type="button" onClick={() => toggleSort("jenjang")}>Jenjang ↕</button>
+                    </th>
                     {(["bayar", "sisa", "keterangan"] as const).map((key) => (
                       <th key={key} className={key === "keterangan" ? "" : "num"} aria-sort={sort.key === key ? sort.desc ? "descending" : "ascending" : "none"}>
                         <button className="sort-btn" type="button" onClick={() => toggleSort(key)}>
@@ -124,6 +128,7 @@ export function NonKhatamanBoard() {
                     <tr key={row.id}>
                       <td className="sticky-no num">{row.urutan}</td>
                       <td className="sticky-nama nama">{row.nama ? uppercaseNama(row.nama) : "—"}</td>
+                      <td>{row.jenjang ?? "—"}</td>
                       <td className="num">{canEdit && row.nama ? (
                         <button type="button" className="pay-btn" aria-label={`Input cicilan ${row.nama}`} onClick={() => setCicilanRow(row)}>
                           <Icon name="coin" />{formatRupiah(row.bayar)}
@@ -141,6 +146,7 @@ export function NonKhatamanBoard() {
                 <tfoot><tr>
                   <td className="sticky-no" />
                   <td className="sticky-nama">TOTAL</td>
+                  <td />
                   <td className="num">{formatRupiah(totalBayar)}</td>
                   <td className="num">{formatRupiah(totalSisa)}</td>
                   <td />
@@ -157,15 +163,16 @@ export function NonKhatamanBoard() {
   );
 }
 
-function NamaDialog({ row, onClose, onSave }: { row: NonSantri; onClose: () => void; onSave: (row: NonSantri, nama: string) => Promise<void> }) {
+function NamaDialog({ row, onClose, onSave }: { row: NonSantri; onClose: () => void; onSave: (row: NonSantri, nama: string, jenjang: NonSantri["jenjang"]) => Promise<void> }) {
   const [nama, setNama] = useState(row.nama ?? "");
+  const [jenjang, setJenjang] = useState<NonSantri["jenjang"]>(row.jenjang ?? null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (!nama.trim() || saving) return;
     setSaving(true);
-    try { await onSave(row, nama.trim()); }
+    try { await onSave(row, nama.trim(), jenjang); }
     catch (caught) { setError(caught instanceof Error ? caught.message : "Gagal menyimpan."); setSaving(false); }
   }
   return <Dialog title={`Nama Santri — Baris ${row.urutan}`} onClose={onClose}>
@@ -173,6 +180,13 @@ function NamaDialog({ row, onClose, onSave }: { row: NonSantri; onClose: () => v
       {error ? <p className="alert" role="alert">{error}</p> : null}
       <label htmlFor="nama-non-khataman">Nama Santri
         <input id="nama-non-khataman" autoFocus maxLength={120} required value={nama} onChange={(event) => setNama(uppercaseNama(event.target.value))} />
+      </label>
+      <label htmlFor="jenjang-non-khataman">Jenjang
+        <select id="jenjang-non-khataman" value={jenjang ?? ""} onChange={(event) => setJenjang((event.target.value || null) as NonSantri["jenjang"])} disabled={saving}>
+          <option value="">— pilih jenjang —</option>
+          <option value="ULA">ULA</option>
+          <option value="WUSTHO">WUSTHO</option>
+        </select>
       </label>
       <div className="dialog-actions">
         <button type="button" className="btn outline" disabled={saving} onClick={onClose}>Batal</button>
