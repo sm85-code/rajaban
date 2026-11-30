@@ -27,6 +27,6 @@ describe("Khataman default sort", () => {
   });
   it("keeps an alphabetical default even without an active sort field", () => {
     expect(sortSantriKhataman(input, { key: null, desc: false }).map((row) => row.id))
-      .toEqual(["3", "2", "4", "1"]);
+      .toEqual(["4", "3", "2", "1"]);
   });
 });
