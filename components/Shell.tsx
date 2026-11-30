@@ -35,7 +35,7 @@ function Topbar() {
         <div className="header-tools">
           <nav className="nav" aria-label="Menu utama">
             <Link href="/" aria-current={pathname === "/" ? "page" : undefined}>Catatan Iuran</Link>
-            {!loading && user ? <Link href="/menu-2" aria-current={pathname === "/menu-2" ? "page" : undefined}>Anggaran &amp; Belanja</Link> : null}
+            {!loading && user ? <Link href="/anggaran-realisasi" aria-current={pathname === "/anggaran-realisasi" || pathname === "/menu-2" ? "page" : undefined}>Anggaran &amp; Realisasi</Link> : null}
           </nav>
           <div className="account">
             {loading ? null : user ? (

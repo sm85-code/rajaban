@@ -24,8 +24,8 @@ async function get(path: string, cookie?: string, method = "GET") {
   return { response, calls: mock.assetCalls };
 }
 
-describe("Anggaran & Belanja access", () => {
-  it.each(["/menu-2", "/menu-2/", "/menu-2/index.html", "/menu-2.html"])(
+describe("Anggaran & Realisasi access", () => {
+  it.each(["/menu-2", "/menu-2/", "/menu-2/index.html", "/menu-2.html", "/anggaran-realisasi", "/anggaran-realisasi/", "/anggaran-realisasi/index.html"])(
     "redirects anonymous requests for %s before reading the asset", async (path) => {
       const { response, calls } = await get(path);
       expect(response.status).toBe(302);

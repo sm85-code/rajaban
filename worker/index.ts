@@ -111,8 +111,10 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
   if (method === "POST" && path === "/api/keluar") return logout(request, env);
   if (method === "GET" && path === "/api/santri") return json({ items: await listSantri(env) });
   if (method === "GET" && path === "/api/non-khataman") return json({ items: await listNonKhataman(env) });
+  if (path === "/api/anggaran-realisasi" && method === "GET") return getAnggaranRealisasi(request, env);
+  if (path === "/api/anggaran-realisasi" && method === "PUT") return saveAnggaranRealisasi(request, env);
 
-  if (path.startsWith("/api/santri") || path.startsWith("/api/cicilan") || path.startsWith("/api/pengguna") || path.startsWith("/api/non-khataman")) {
+  if (path.startsWith("/api/santri") || path.startsWith("/api/cicilan") || path.startsWith("/api/pengguna") || path.startsWith("/api/non-khataman") || path.startsWith("/api/anggaran-realisasi")) {
     // Bearer service tokens are not sent automatically by browsers, so CSRF origin checks do not apply.
     if (!(await serviceUser(request, env))) assertSameOrigin(request);
   }
@@ -706,7 +708,7 @@ function isUniqueError(error: unknown): boolean {
 /** Guard the exported static page at the Worker edge, not only in React navigation. */
 function isBudgetPath(pathname: string): boolean {
   const path = pathname.replace(/\/+$/, "") || "/";
-  return path === "/menu-2" || path === "/menu-2/index.html" || path === "/menu-2.html";
+  return path === "/menu-2" || path === "/menu-2/index.html" || path === "/menu-2.html" || path === "/anggaran-realisasi" || path === "/anggaran-realisasi/index.html" || path === "/anggaran-realisasi.html";
 }
 
 async function serveProtectedBudget(request: Request, env: Env): Promise<Response> {
@@ -715,6 +717,10 @@ async function serveProtectedBudget(request: Request, env: Env): Promise<Respons
   }
   if (!(await currentUser(request, env))) {
     return Response.redirect(new URL("/masuk/", request.url), 302);
+  }
+  const path = new URL(request.url).pathname.replace(/\/+$/, "") || "/";
+  if (path === "/menu-2" || path === "/menu-2/index.html" || path === "/menu-2.html") {
+    return Response.redirect(new URL("/anggaran-realisasi/", request.url), 302);
   }
   const asset = await env.ASSETS.fetch(request);
   const headers = new Headers(asset.headers);
