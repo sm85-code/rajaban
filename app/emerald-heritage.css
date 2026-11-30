@@ -1,0 +1,132 @@
+/* Rajaban Emerald Heritage — matched to Diniyah, scope limited to presentation. */
+:root{
+  --green-950:#092b24;--green-900:#103a30;--green-800:#164c3c;--green-700:#20674e;
+  --gold:#ae8a4d;--gold-soft:#e9d9b6;--cream:#f7f6f1;--cream-2:#f1eee6;
+  --paper:#fff;--ink:#263d32;--muted-ink:#677a70;--line:#e4e9e3;
+  --primary:#16573f;--primary-ink:#fff;--shadow:0 16px 42px rgba(20,55,38,.055);
+}
+html{scroll-behavior:smooth}
+body{background:#f7f6f1!important;background-image:radial-gradient(ellipse at 90% 3%,rgba(225,209,163,.13),transparent 35%),radial-gradient(ellipse at 1% 85%,rgba(40,88,66,.045),transparent 40%)!important;color:#263d32;font-family:var(--font-sans),system-ui,sans-serif!important;font-size:15px;line-height:1.55;letter-spacing:-.006em}
+a,button{touch-action:manipulation}
+a:focus-visible,button:focus-visible{outline:3px solid #cfac6b;outline-offset:3px}
+.rajaban-layout{min-height:100dvh}
+.rajaban-layout.is-authenticated{--rajaban-sidebar-width:276px}
+.rajaban-workspace{min-height:100dvh;min-width:0;display:flex;flex-direction:column}
+.rajaban-layout.is-authenticated .rajaban-workspace{margin-left:var(--rajaban-sidebar-width)}
+.rajaban-main{flex:1;min-width:0}
+.rajaban-main .page,.rajaban-main .finance-page{width:100%;max-width:1540px;margin-inline:auto;padding:clamp(1.25rem,2.7vw,2.15rem) clamp(1rem,3vw,2.75rem) 3rem}
+.rajaban-main h1,.rajaban-main h2,.rajaban-main h3{font-family:var(--font-sans),system-ui,sans-serif;letter-spacing:-.035em}
+.rajaban-main h1{color:#173e31;line-height:1.25;font-weight:760}
+.rajaban-main .lede,.rajaban-main .hint{line-height:1.65;color:#6a7e70}
+.rajaban-footer{text-align:center;padding:1.3rem 1rem 1.6rem;color:#8b9389;font-size:.75rem}
+/* Sidebar: deep green, unframed original crest, quiet Islamic ornament. */
+.rajaban-sidebar{position:fixed;inset:0 auto 0 0;width:var(--rajaban-sidebar-width);z-index:40;display:flex;flex-direction:column;overflow:hidden;background:linear-gradient(172deg,#0d322a,#123f33 51%,#0a2d26);color:#f4f2e9;box-shadow:4px 0 32px rgba(15,44,29,.10)}
+.rajaban-sidebar::before{content:"";position:absolute;inset:0;pointer-events:none;background:url("/islamic-geometry.svg") 5px 5px/240px auto repeat;opacity:.09}
+.rajaban-sidebar>*{position:relative;z-index:1}
+.rajaban-sidebar-brand{display:flex;align-items:center;justify-content:space-between;padding:1.65rem 1.05rem 1.55rem;border-bottom:1px solid rgba(235,220,188,.16)}
+.rajaban-brand{display:inline-flex;align-items:center;gap:.9rem;min-width:0;text-decoration:none;color:inherit}
+.rajaban-brand img{width:56px;height:56px;object-fit:contain;flex:none;background:none;border:0;box-shadow:none;filter:drop-shadow(0 3px 6px rgba(0,0,0,.10))}
+.rajaban-brand>span{min-width:0;display:flex;flex-direction:column;gap:.24rem}
+.rajaban-brand strong{font:800 .97rem/1.32 var(--font-sans),sans-serif;letter-spacing:-.023em;white-space:nowrap;color:#f8f5eb}
+.rajaban-brand small{font-size:.7rem;line-height:1.45;color:#c6ceb9;white-space:nowrap}
+.rajaban-side-nav{flex:1;overflow-y:auto;padding:1.25rem .8rem;scrollbar-width:thin;scrollbar-color:#6b836e transparent}
+.rajaban-nav-caption{font:800 .67rem/1.5 var(--font-sans),sans-serif;letter-spacing:.12em;color:#acbdaa;padding:.3rem .85rem;margin:0 0 .38rem}
+.rajaban-nav-link{display:flex;align-items:center;gap:.83rem;padding:.75rem .87rem;min-height:45px;margin:.1rem 0;border:1px solid transparent;border-radius:9px;font-size:.88rem;font-weight:600;text-decoration:none;color:#d6e1d8;transition:background .16s,color .16s}
+.rajaban-nav-link:hover{color:#fff;background:rgba(247,242,224,.09)}
+.rajaban-nav-link[aria-current="page"]{color:#143c30;background:#f4f3eb;border-color:#ece7d8;font-weight:750;box-shadow:inset 3px 0 #b79960,0 5px 16px rgba(6,27,15,.1)}
+.rajaban-nav-icon{width:19px;height:19px;flex:none}
+.rajaban-sidebar-event{display:grid;gap:.3rem;padding:1.1rem 1.25rem;border-top:1px solid rgba(231,222,195,.14)}
+.rajaban-sidebar-event span{font-size:.61rem;letter-spacing:.13em;font-weight:800;color:#cdb98c}
+.rajaban-sidebar-event strong{font-size:.78rem;font-weight:700;line-height:1.35}
+.rajaban-sidebar-event small{font-size:.72rem;color:#c4d2c5}
+.rajaban-side-account{display:flex;align-items:center;gap:.7rem;padding:1rem 1.1rem;border-top:1px solid rgba(231,222,195,.18)}
+.rajaban-avatar{width:38px;height:38px;display:grid;place-items:center;flex:none;border-radius:50%;border:1px solid #d8c6a0;background:#e7dbbd;color:#1f4939;font-weight:800;font-size:.88rem}
+.rajaban-side-account>div{min-width:0;flex:1}
+.rajaban-side-account strong,.rajaban-side-account small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rajaban-side-account strong{font-size:.8rem}
+.rajaban-side-account small{font-size:.71rem;color:#bacdbf}
+.rajaban-logout,.rajaban-side-close{width:38px;height:38px;display:grid;place-items:center;flex:none;border:1px solid rgba(243,235,220,.13);border-radius:9px;color:#f1f5ed;background:transparent}
+.rajaban-logout .icon{width:19px;height:19px}
+.rajaban-side-close{display:none;font-size:1.4rem}
+.rajaban-scrim,.rajaban-hamburger,.rajaban-bottom-nav{display:none}
+/* Quiet topbar, identical spacing system to Diniyah. */
+.rajaban-topbar{min-height:76px;padding:.75rem clamp(1.1rem,3vw,2.8rem);display:flex;align-items:center;justify-content:space-between;gap:1rem;position:sticky;top:0;z-index:20;background:rgba(255,255,253,.96);border-bottom:1px solid #ebe9df;backdrop-filter:blur(14px)}
+.rajaban-topbar .rajaban-brand strong{color:#153e2f}
+.rajaban-topbar .rajaban-brand small{color:#758276}
+.rajaban-topbar .rajaban-brand img{width:51px;height:51px}
+.rajaban-topbar-heading,.rajaban-topbar-account,.rajaban-guest-actions{display:flex;align-items:center;gap:.95rem;min-width:0}
+.rajaban-topbar-heading>span{min-width:0;display:flex;flex-direction:column;gap:.08rem}
+.rajaban-topbar-heading small{font-size:.69rem;color:#8b9486;font-weight:650;letter-spacing:.035em}
+.rajaban-topbar-heading strong{font-size:1rem;color:#214335;font-weight:770;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rajaban-topbar-account>small{font-size:.77rem;color:#596f61;font-weight:650}
+.rajaban-topbar-account .rajaban-avatar{background:#edf2e8;border-color:#e2e8dd}
+.rajaban-online-dot{width:7px;height:7px;background:#3b8c64;box-shadow:0 0 0 4px #e8f1e9;border-radius:50%}
+.rajaban-guest-link{font-size:.83rem;font-weight:700;color:#245a40;text-decoration:none}
+.rajaban-guest-link[aria-current="page"]{color:#164632}
+.rajaban-topbar .btn{background:#16543d;color:white;border-radius:9px;box-shadow:none;min-height:41px;padding:.45rem .8rem}
+/* Shared functional UI styles: keep all pre-existing table DOMs intact. */
+.rajaban-main .card,.rajaban-main .finance-table-card{background:#fff;border:1px solid #e5e9e2;border-radius:13px;box-shadow:0 6px 22px rgba(26,61,41,.045)}
+.rajaban-main .section-head{gap:1rem;margin-bottom:1rem}
+.rajaban-main .section-head h2{color:#224937;font-weight:750}
+.rajaban-main .btn{box-shadow:none;border-radius:9px;min-height:41px}
+.rajaban-main .btn:not(.outline){background:#16543d;color:#fff}
+.rajaban-main .btn:not(.outline):hover{background:#1d6449}
+.rajaban-main .btn.outline{background:#fff;border-color:#d6e2d8;color:#245340}
+.rajaban-main .tab-strip{gap:.3rem;border-bottom-color:#dde7dd}
+.rajaban-main .tab{font-size:.87rem;border-radius:9px 9px 0 0}
+.rajaban-main .tab[aria-selected="true"]{background:#e8f1e7;color:#155138;border-bottom-color:#ae8a4d}
+.rajaban-main .table-shell,.rajaban-main .finance-scroll{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin}
+.rajaban-main table.data th{background:#164735;color:#fff;border-bottom:2px solid #bba274;font-weight:730;letter-spacing:.01em}
+.rajaban-main table.data thead .sticky-nama{background:#164735}
+.rajaban-main table.data th,.rajaban-main table.data td{border-bottom-color:#e7ece6}
+.rajaban-main table.data tbody tr:nth-child(even) td{background:#f8faf7}
+.rajaban-main table.data tbody tr:hover td{background:#edf4ed}
+.rajaban-main table.data tfoot td{background:#e4eee3;color:#173e31}
+.rajaban-main input,.rajaban-main select{border-color:#cddbd0;border-radius:9px}
+.rajaban-main .login-card{border-radius:15px;border:1px solid #eae8df;border-top:3px solid #b79960;box-shadow:0 22px 65px rgba(27,53,38,.085);background:#fff}
+.rajaban-main .login-card h1{font-family:var(--font-sans),sans-serif;font-weight:800}
+.rajaban-main .badge{box-shadow:none}
+.rajaban-main .pay-btn{background:#eff6f0;border-color:#cbded1;border-radius:8px;box-shadow:none}
+.rajaban-main .dialog{border-top:3px solid #b79960;box-shadow:0 22px 65px rgba(27,53,38,.12)}
+/* Preserve pixel sizing and spreadsheet layout of finance tables; never convert into cards. */
+.rajaban-main table.data.finance-table{table-layout:fixed!important}
+.rajaban-main .finance-page table.data th,.rajaban-main .finance-page table.data td{box-sizing:border-box}
+.rajaban-main .finance-page .finance-table th.finance-col-no,.rajaban-main .finance-page .finance-table td.finance-col-no{width:55px;min-width:55px;max-width:55px;text-align:center!important}
+@media(max-width:920px){
+ .rajaban-layout.is-authenticated .rajaban-workspace{margin-left:0;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+ .rajaban-sidebar{width:min(320px,86vw);height:auto;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-105%);transition:transform .22s ease;box-shadow:12px 0 32px rgba(7,37,21,.19)}
+ .rajaban-sidebar.open{transform:translateX(0)}
+ .rajaban-side-close{display:grid}
+ .rajaban-scrim{position:fixed;inset:0 0 calc(76px + env(safe-area-inset-bottom,0px));z-index:35;border:0;background:rgba(8,31,24,.56)}
+ .rajaban-scrim.open{display:block}
+ .rajaban-hamburger{display:flex;align-items:center;justify-content:center;flex:none;width:43px;height:43px;background:#f2f5ef;border:1px solid #dfe7dc;border-radius:9px;color:#275d42}
+ .rajaban-hamburger .rajaban-nav-icon{width:22px;height:22px}
+ .rajaban-topbar{min-height:66px;padding:.62rem 1rem}
+ .rajaban-topbar-account small{display:none}
+ .rajaban-main .page,.rajaban-main .finance-page{padding:1.25rem 1.1rem 2.2rem}
+ .rajaban-bottom-nav{display:flex;align-items:stretch;justify-content:space-around;gap:0;position:fixed;left:0;right:0;bottom:0;z-index:30;min-height:76px;padding:7px max(7px,env(safe-area-inset-right,0px)) calc(7px + env(safe-area-inset-bottom,0px)) max(7px,env(safe-area-inset-left,0px));border-top:1px solid #e2e9df;background:rgba(255,255,253,.98);box-shadow:0 -7px 24px rgba(16,52,36,.065);backdrop-filter:blur(16px)}
+ .rajaban-bottom-link{appearance:none;flex:1 1 0;min-width:0;min-height:58px;padding:3px 1px 2px;margin:0;border:0;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:transparent;color:#708176;text-decoration:none;font-family:var(--font-sans),sans-serif;font-weight:650;cursor:pointer;line-height:1.2}
+ .rajaban-bottom-link[aria-current="page"]{color:#155138}
+ .rajaban-bottom-link:hover{color:#1b6244;background:#f7f8f2}
+ .rajaban-bottom-icon{width:47px;height:30px;display:grid;place-items:center;border-radius:13px}
+ .rajaban-bottom-link[aria-current="page"] .rajaban-bottom-icon{background:#e8f1e7}
+ .rajaban-bottom-link .rajaban-nav-icon{width:21px;height:21px}
+ .rajaban-bottom-link>span:last-child{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(.58rem,2.6vw,.71rem)}
+}
+@media(max-width:490px){
+ .rajaban-main .page,.rajaban-main .finance-page{padding:1rem .88rem 2rem}
+ .rajaban-main h1{font-size:1.65rem}
+ .rajaban-topbar .rajaban-brand img{width:45px;height:45px}
+ .rajaban-topbar .rajaban-brand strong{font-size:.85rem}
+ .rajaban-topbar .rajaban-brand small{font-size:.63rem}
+ .rajaban-topbar-heading strong{font-size:.88rem}
+ .rajaban-topbar-account .rajaban-avatar{width:34px;height:34px}
+ .rajaban-sidebar-event{padding:.8rem 1rem}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition-duration:.01ms!important}}
+@media print{
+ .rajaban-sidebar,.rajaban-topbar,.rajaban-bottom-nav,.rajaban-scrim,.rajaban-footer{display:none!important}
+ .rajaban-layout.is-authenticated .rajaban-workspace{margin-left:0!important;padding-bottom:0!important}
+ .rajaban-main .page,.rajaban-main .finance-page{max-width:none!important;padding:0!important}
+ .rajaban-main table.data th,.rajaban-main table.data td{print-color-adjust:exact}
+}
