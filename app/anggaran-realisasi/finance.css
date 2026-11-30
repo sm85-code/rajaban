@@ -45,7 +45,7 @@
 .finance-page .finance-satuan{text-align:center}
 .finance-page .finance-uraian-input{min-width:0;max-width:none;font-weight:600}
 /* Kolom Uraian ringkas; rincian anggaran dan realisasi mengikuti panjang isinya. */
-.finance-page .finance-table{width:max-content;min-width:0;table-layout:fixed}
+.finance-page table.data.finance-table{width:962px!important;min-width:962px!important;max-width:962px!important;table-layout:fixed!important}
 .finance-page .finance-table col.finance-number-column{width:38px}
 .finance-page .finance-table col.finance-description-column{width:140px}
 .finance-page .finance-table thead th:nth-child(3),
@@ -61,7 +61,7 @@
 .finance-page .finance-table tbody td:nth-child(11){min-width:108px;width:1%;white-space:nowrap}
 /* No. dan Uraian mengikuti isi seperti kolom detail, bukan lebar tetap. */
 .finance-page .finance-table th.finance-col-no,
-.finance-page .finance-table td.finance-col-no{box-sizing:border-box;width:38px;min-width:38px;max-width:38px;white-space:nowrap;padding-inline:2px;text-align:center!important;overflow:hidden}
+.finance-page .finance-table td.finance-col-no{box-sizing:border-box;width:32px;min-width:32px;max-width:32px;white-space:nowrap;padding-inline:2px;text-align:center!important;overflow:hidden}
 .finance-page .finance-table th.finance-uraian,
 .finance-page .finance-table td.finance-uraian-cell{width:140px;min-width:140px;max-width:140px;white-space:nowrap}
 .finance-page .finance-table td.finance-uraian-cell .finance-uraian-input{width:100%;min-width:0;max-width:100%}
