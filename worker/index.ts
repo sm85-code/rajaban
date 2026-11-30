@@ -1,6 +1,6 @@
 import { hitungIuran, type JenisKelamin } from "../lib/iuran";
 import { hitungNonKhataman } from "../lib/non-khataman";
-import { SUMBER_DANA, jumlah, validMoney, validQty, type AnggaranRow, type RekonsiliasiRow, type SumberDana } from "../lib/anggaran-realisasi";
+import { bacaAnggaran, simpanAnggaran, AnggaranInputError } from "./anggaran-realisasi";
 import { hashPassword, verifyPassword } from "../lib/password";
 import {
   canEditKhataman,
@@ -150,6 +150,19 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
   if (penggunaId && method === "DELETE") return deleteUser(request, env, penggunaId[1]);
 
   throw new HttpError(404, "Tidak ditemukan.");
+}
+
+async function getAnggaranRealisasi(request: Request, env: Env): Promise<Response> {
+  if (!await currentUser(request,env)) throw new HttpError(401,"Masuk terlebih dahulu.");
+  return json(await bacaAnggaran(env));
+}
+async function saveAnggaranRealisasi(request: Request, env: Env): Promise<Response> {
+  const user=await currentUser(request,env);
+  if (!user) throw new HttpError(401,"Masuk terlebih dahulu.");
+  if (user.role!=="admin") throw new HttpError(403,"Hanya Admin yang dapat mengubah anggaran dan realisasi.");
+  try { await simpanAnggaran(env,await readJson(request)); }
+  catch (error) { if (error instanceof AnggaranInputError) throw new HttpError(400,error.message); throw error; }
+  return json({ok:true});
 }
 
 async function listNonKhataman(env: Env) {
