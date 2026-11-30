@@ -34,8 +34,8 @@
 .finance-page table.data .num{text-align:right}
 .finance-page table.data tfoot td{background:#dfeade!important;color:#183b2a!important;font-weight:800;border-top:2px solid #b58c47;border-bottom:0;padding-block:.7rem}
 .finance-page table.data tfoot td.num{text-align:right}
-.finance-table .finance-col-no{width:44px;text-align:center!important;color:#718176;font-size:.77rem}
-.finance-table .finance-uraian,.finance-table .finance-uraian-cell{width:150px;min-width:150px;max-width:175px}
+.finance-table .finance-col-no{width:1%;min-width:0;text-align:center!important;color:#718176;font-size:.77rem;white-space:nowrap}
+.finance-table .finance-uraian,.finance-table .finance-uraian-cell{width:1%;min-width:0;max-width:none;white-space:nowrap}
 .finance-table .finance-col-saldo{min-width:105px;width:1%;white-space:nowrap}
 .finance-page .finance-input,.finance-page .finance-select{display:block;appearance:none;width:100%;min-width:0;max-width:none;min-height:2rem;height:2rem;border:1px solid transparent;border-radius:.25rem;padding:.25rem .32rem;background:transparent!important;color:#213c2e;font-size:.82rem;font-family:var(--font-sans),sans-serif;box-shadow:none;outline:0;transition:border-color .12s,background .12s,box-shadow .12s}
 .finance-page .finance-input:enabled:hover,.finance-page .finance-select:enabled:hover{border-color:#c5d5c5;background:#fff!important}
@@ -57,6 +57,12 @@
 .finance-page .finance-table tbody td:nth-child(6),
 .finance-page .finance-table tbody td:nth-child(10){min-width:108px;width:1%;white-space:nowrap}
 .finance-page .finance-table tbody td:nth-child(11){min-width:108px;width:1%;white-space:nowrap}
+/* No. dan Uraian mengikuti isi seperti kolom detail, bukan lebar tetap. */
+.finance-page .finance-table th.finance-col-no,
+.finance-page .finance-table td.finance-col-no{width:1%;min-width:0;max-width:none;white-space:nowrap;padding-inline:.35rem}
+.finance-page .finance-table th.finance-uraian,
+.finance-page .finance-table td.finance-uraian-cell{width:1%;min-width:0;max-width:none;white-space:nowrap}
+.finance-page .finance-table td.finance-uraian-cell .finance-uraian-input{width:clamp(9ch,14ch,18ch);min-width:0;max-width:none}
 .finance-page .finance-table .finance-numeric{min-width:0;width:100%;max-width:none}
 .finance-page .finance-table .finance-satuan{min-width:0;width:100%;max-width:none}
 .finance-page .finance-table td.finance-uraian-cell input{width:100%;max-width:100%;text-overflow:ellipsis}
