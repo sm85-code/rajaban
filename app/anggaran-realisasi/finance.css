@@ -18,7 +18,7 @@
 .finance-table-topline>span:first-child{font-weight:750;color:#244b39}
 .finance-table-topline>span:last-child{font-size:.73rem;color:#718077;text-align:right}
 .finance-page .finance-scroll{overflow:auto;max-height:none;scrollbar-width:thin;scrollbar-color:#c0cec2 #f6f8f5}
-.finance-page table.data{border-spacing:0;border-collapse:separate;width:100%;min-width:1200px;table-layout:fixed;line-height:1.35;font-size:.82rem;font-variant-numeric:tabular-nums}
+.finance-page table.data{border-spacing:0;border-collapse:separate;width:max-content;min-width:100%;table-layout:auto;line-height:1.35;font-size:.82rem;font-variant-numeric:tabular-nums}
 .finance-page table.data th,.finance-page table.data td{box-sizing:border-box;white-space:nowrap;vertical-align:middle;border-right:1px solid #e3e9e2;border-bottom:1px solid #e8ece7;padding:.4rem .48rem;text-align:left}
 .finance-page table.data th:last-child,.finance-page table.data td:last-child{border-right:0}
 .finance-page table.data th{background:#244d3d;color:#f5f6ed;border-bottom:1px solid #55745e;font-size:.76rem;font-weight:700;letter-spacing:.015em;text-align:center}
@@ -35,12 +35,8 @@
 .finance-page table.data tfoot td{background:#dfeade!important;color:#183b2a!important;font-weight:800;border-top:2px solid #b58c47;border-bottom:0;padding-block:.7rem}
 .finance-page table.data tfoot td.num{text-align:right}
 .finance-table .finance-col-no{width:44px;text-align:center!important;color:#718176;font-size:.77rem}
-.finance-table .finance-uraian,.finance-table .finance-uraian-cell{width:234px;min-width:234px}
-.finance-table th:nth-child(3),.finance-table th:nth-child(7){width:70px}
-.finance-table th:nth-child(4),.finance-table th:nth-child(8){width:95px}
-.finance-table th:nth-child(5),.finance-table th:nth-child(9){width:123px}
-.finance-table th:nth-child(6),.finance-table th:nth-child(10){width:138px}
-.finance-table .finance-col-saldo{width:140px}
+.finance-table .finance-uraian,.finance-table .finance-uraian-cell{width:150px;min-width:150px;max-width:175px}
+.finance-table .finance-col-saldo{min-width:105px;width:1%;white-space:nowrap}
 .finance-page .finance-input,.finance-page .finance-select{display:block;appearance:none;width:100%;min-width:0;max-width:none;min-height:2rem;height:2rem;border:1px solid transparent;border-radius:.25rem;padding:.25rem .32rem;background:transparent!important;color:#213c2e;font-size:.82rem;font-family:var(--font-sans),sans-serif;box-shadow:none;outline:0;transition:border-color .12s,background .12s,box-shadow .12s}
 .finance-page .finance-input:enabled:hover,.finance-page .finance-select:enabled:hover{border-color:#c5d5c5;background:#fff!important}
 .finance-page .finance-input:enabled:focus,.finance-page .finance-select:enabled:focus{border-color:#39805b;background:#fff!important;box-shadow:0 0 0 2px rgba(57,128,91,.1);outline:none}
@@ -48,6 +44,23 @@
 .finance-page .finance-numeric{text-align:right!important;font-variant-numeric:tabular-nums}
 .finance-page .finance-satuan{text-align:center}
 .finance-page .finance-uraian-input{min-width:0;max-width:none;font-weight:600}
+/* Kolom Uraian ringkas; rincian anggaran dan realisasi mengikuti panjang isinya. */
+.finance-page .finance-table{min-width:0;table-layout:auto}
+.finance-page .finance-table thead th:nth-child(3),
+.finance-page .finance-table thead th:nth-child(7){width:auto}
+.finance-page .finance-table tbody td:nth-child(3),
+.finance-page .finance-table tbody td:nth-child(7){min-width:60px;width:1%;white-space:nowrap}
+.finance-page .finance-table tbody td:nth-child(4),
+.finance-page .finance-table tbody td:nth-child(8){min-width:73px;width:1%;white-space:nowrap}
+.finance-page .finance-table tbody td:nth-child(5),
+.finance-page .finance-table tbody td:nth-child(9){min-width:100px;width:1%;white-space:nowrap}
+.finance-page .finance-table tbody td:nth-child(6),
+.finance-page .finance-table tbody td:nth-child(10){min-width:108px;width:1%;white-space:nowrap}
+.finance-page .finance-table tbody td:nth-child(11){min-width:108px;width:1%;white-space:nowrap}
+.finance-page .finance-table .finance-numeric{min-width:0;width:100%;max-width:none}
+.finance-page .finance-table .finance-satuan{min-width:0;width:100%;max-width:none}
+.finance-page .finance-table td.finance-uraian-cell input{width:100%;max-width:100%;text-overflow:ellipsis}
+.finance-page .finance-table td.finance-uraian-cell input:focus{text-overflow:clip}
 .finance-page .finance-select{appearance:auto;padding-right:.1rem;white-space:nowrap}
 .finance-page .finance-rekon{min-width:710px;table-layout:fixed}
 .finance-rekon th:first-child{width:55px}
