@@ -45,7 +45,9 @@
 .finance-page .finance-satuan{text-align:center}
 .finance-page .finance-uraian-input{min-width:0;max-width:none;font-weight:600}
 /* Kolom Uraian ringkas; rincian anggaran dan realisasi mengikuti panjang isinya. */
-.finance-page .finance-table{min-width:0;table-layout:auto}
+.finance-page .finance-table{width:max-content;min-width:0;table-layout:fixed}
+.finance-page .finance-table col.finance-number-column{width:38px}
+.finance-page .finance-table col.finance-description-column{width:140px}
 .finance-page .finance-table thead th:nth-child(3),
 .finance-page .finance-table thead th:nth-child(7){width:auto}
 .finance-page .finance-table tbody td:nth-child(3),
@@ -59,10 +61,10 @@
 .finance-page .finance-table tbody td:nth-child(11){min-width:108px;width:1%;white-space:nowrap}
 /* No. dan Uraian mengikuti isi seperti kolom detail, bukan lebar tetap. */
 .finance-page .finance-table th.finance-col-no,
-.finance-page .finance-table td.finance-col-no{width:1%;min-width:0;max-width:none;white-space:nowrap;padding-inline:.35rem}
+.finance-page .finance-table td.finance-col-no{box-sizing:border-box;width:38px;min-width:38px;max-width:38px;white-space:nowrap;padding-inline:2px;text-align:center!important;overflow:hidden}
 .finance-page .finance-table th.finance-uraian,
-.finance-page .finance-table td.finance-uraian-cell{width:1%;min-width:0;max-width:none;white-space:nowrap}
-.finance-page .finance-table td.finance-uraian-cell .finance-uraian-input{width:clamp(9ch,14ch,18ch);min-width:0;max-width:none}
+.finance-page .finance-table td.finance-uraian-cell{width:140px;min-width:140px;max-width:140px;white-space:nowrap}
+.finance-page .finance-table td.finance-uraian-cell .finance-uraian-input{width:100%;min-width:0;max-width:100%}
 .finance-page .finance-table .finance-numeric{min-width:0;width:100%;max-width:none}
 .finance-page .finance-table .finance-satuan{min-width:0;width:100%;max-width:none}
 .finance-page .finance-table td.finance-uraian-cell input{width:100%;max-width:100%;text-overflow:ellipsis}
