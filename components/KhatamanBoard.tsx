@@ -6,6 +6,7 @@ import { hitungIuran } from "@/lib/iuran";
 import type { Santri } from "@/lib/types";
 import { formatNominalInput, formatRupiah, formatTanggal } from "@/lib/uang";
 import { JENIS_KELAMIN_OPTIONS, TINGKAT_OPTIONS, canEditKhataman, parseJumlah, parseTanggal, uppercaseNama, type JenisKelamin, type Tingkat } from "@/lib/validate";
+import { sortSantriKhataman } from "@/lib/khataman-sort";
 import { Dialog } from "./Dialog";
 import { NonKhatamanBoard } from "./NonKhatamanBoard";
 import { Icon } from "./Icons";
@@ -23,7 +24,7 @@ export function KhatamanBoard() {
   const [items, setItems] = useState<Santri[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [sort, setSort] = useState<{ key: SortKey | null; desc: boolean }>({ key: null, desc: false });
+  const [sort, setSort] = useState<{ key: SortKey | null; desc: boolean }>({ key: "nama", desc: false });
   const [santriForm, setSantriForm] = useState<Santri | "new" | null>(null);
   const [cicilanId, setCicilanId] = useState<string | null>(null);
 
@@ -43,21 +44,7 @@ export function KhatamanBoard() {
     void load();
   }, [load]);
 
-  const rows = useMemo(() => {
-    const copy = [...items];
-    const key = sort.key;
-    if (!key) return copy;
-    copy.sort((a, b) => {
-      const dir = sort.desc ? -1 : 1;
-      if (key === "bayar" || key === "sisa") {
-        const left = a[key] ?? Number.POSITIVE_INFINITY;
-        const right = b[key] ?? Number.POSITIVE_INFINITY;
-        return (left - right) * dir;
-      }
-      return (a[key] ?? "").localeCompare(b[key] ?? "", "id") * dir;
-    });
-    return copy;
-  }, [items, sort]);
+  const rows = useMemo(() => sortSantriKhataman(items, sort), [items, sort]);
 
   const totals = useMemo(() => {
     const known = rows.map((row) => row.sisa).filter((value): value is number => value != null);
@@ -136,7 +123,7 @@ export function KhatamanBoard() {
                           <td className="sticky-no num">{index + 1}</td>
                           <td className="sticky-nama nama">{uppercaseNama(row.nama)}</td>
                           <td>{row.jenisKelamin ?? "—"}</td>
-                          <td>{row.tingkat ?? "—"}</td>
+                          <td>{row.tingkat?.toLocaleUpperCase("id-ID") ?? "—"}</td>
                           <td className="num">
                             {canEdit ? (
                               <button type="button" className="pay-btn" aria-label={`Input cicilan ${row.nama}`} onClick={() => setCicilanId(row.id)}>
@@ -305,7 +292,7 @@ function SantriDialog({
         <label htmlFor="santri-tingkat">Tingkat
           <select id="santri-tingkat" value={tingkat} onChange={(event) => setTingkat(event.target.value as Tingkat | "")}>
             <option value="">— pilih —</option>
-            {TINGKAT_OPTIONS.map((option) => <option key={option} value={option}>{option}</option>)}
+            {TINGKAT_OPTIONS.map((option) => <option key={option} value={option}>{option.toLocaleUpperCase("id-ID")}</option>)}
           </select>
         </label>
         <div className="dialog-actions">
