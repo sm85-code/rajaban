@@ -4,6 +4,7 @@ import { Shell } from "@/components/Shell";
 import "./globals.css";
 import "./visual-refinement.css";
 import "./table-compact.css";
+import "./emerald-heritage.css";
 
 const display = Libre_Baskerville({
   subsets: ["latin"],
@@ -20,9 +21,9 @@ const sans = Source_Sans_3({
 });
 
 export const metadata: Metadata = {
-  title: "Rajaban — Bani Husen Pangandaran",
+  title: "Rajaban — Madrasah Diniyah Bani Husen Pangandaran",
   description:
-    "Catatan pembayaran iuran Peringatan Isra' Mi'raj Nabi Muhammad SAW, Haul Masyayikh, dan Khotmil Qur'an wal Kutub Pondok Pesantren Bani Husen Pangandaran.",
+    "Catatan pembayaran iuran Peringatan Isra' Mi'raj Nabi Muhammad SAW, Haul Masyayikh, dan Khotmil Qur'an wal Kutub Madrasah Diniyah Bani Husen Pangandaran.",
 };
 
 export const viewport: Viewport = {
