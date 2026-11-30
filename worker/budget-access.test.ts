@@ -34,7 +34,7 @@ describe("Anggaran & Realisasi access", () => {
     },
   );
   it("allows signed-in users of any role", async () => {
-    const { response, calls } = await get("/menu-2/", "rajaban_session=example");
+    const { response, calls } = await get("/anggaran-realisasi/", "rajaban_session=example");
     expect(response.status).toBe(200);
     expect(response.headers.get("Cache-Control")).toBe("private, no-store");
     expect(calls).toBe(1);
