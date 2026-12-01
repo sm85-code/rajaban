@@ -8,3 +8,45 @@
   .tab-strip { margin-bottom: .55rem; }
   .table-toolbar { margin-bottom: .5rem; }
 }
+
+/* Tighter data-table rows so more records fit on a phone, without restyling. */
+table.data th,
+table.data td {
+  padding: 0.5rem 0.75rem;
+}
+.icon-btn {
+  min-width: 2.25rem;
+  min-height: 2.25rem;
+}
+.pay-btn {
+  min-height: 2.25rem;
+}
+.badge {
+  padding: 0.14rem 0.5rem;
+  line-height: 1.2;
+}
+
+@media (max-width: 720px) {
+  /* Leave Anggaran & Realisasi spreadsheet cells alone; they are already compact. */
+  table.data:not(.finance-table) th,
+  table.data:not(.finance-table) td {
+    padding: 0.35rem 0.5rem;
+  }
+  .icon-btn {
+    min-width: 32px;
+    min-height: 32px;
+  }
+  .pay-btn {
+    min-height: 32px;
+    padding-block: 0.1rem;
+  }
+  .badge {
+    padding: 0.06rem 0.4rem;
+    line-height: 1.15;
+  }
+  table.data .nama,
+  table.data td.sticky-nama {
+    line-height: 1.25;
+  }
+  .actions { gap: 0.25rem; }
+}
