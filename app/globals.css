@@ -424,24 +424,40 @@ table.data td.sticky-nama {
   color: var(--muted-ink);
 }
 
+/* Space reserved for the fixed mobile bottom nav so sheets sit above it. */
+html { --rajaban-bottom-nav-space: 0px; }
+@media (max-width: 920px) {
+  html:has(.rajaban-layout.is-authenticated) {
+    --rajaban-bottom-nav-space: calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
 .backdrop {
   position: fixed;
   inset: 0;
-  z-index: 30;
+  z-index: 60;
   background: rgba(7, 38, 30, 0.46);
   display: grid;
   place-items: end center;
   padding: 0.55rem;
+  padding-bottom: calc(var(--rajaban-bottom-nav-space, 0px) + 0.55rem);
 }
 .dialog {
   width: min(32rem, 100%);
-  max-height: calc(100dvh - 1rem);
+  max-height: calc(100dvh - var(--rajaban-bottom-nav-space, 0px) - 1.1rem);
+  display: flex;
+  flex-direction: column;
   overflow: auto;
   background: var(--paper);
   border-radius: 0.9rem;
   border-top: 4px solid var(--gold);
   box-shadow: var(--shadow);
   padding: 1.05rem 1.05rem 1.1rem;
+}
+.dialog > form {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
 }
 .dialog h2 { margin: 0; color: var(--green-900); font-size: 1.3rem; }
 .dialog .desc { margin: 0.35rem 0 0.85rem; color: var(--muted-ink); font-size: 0.88rem; }
@@ -466,6 +482,15 @@ input:focus, select:focus, button:focus-visible, a:focus-visible {
   flex-wrap: wrap;
   gap: 0.45rem;
   margin-top: 0.95rem;
+}
+.dialog-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  padding-top: 0.55rem;
+  background: var(--paper);
+  box-shadow: 0 -12px 16px var(--paper);
+  flex-shrink: 0;
 }
 .alert {
   margin: 0 0 0.7rem;
@@ -513,9 +538,9 @@ input:focus, select:focus, button:focus-visible, a:focus-visible {
 .login-card h1 { font-size: 1.85rem; }
 .toast {
   position: fixed;
-  z-index: 50;
+  z-index: 80;
   left: 50%;
-  bottom: 0.8rem;
+  bottom: calc(var(--rajaban-bottom-nav-space, 0px) + 0.8rem);
   transform: translateX(-50%);
   width: min(24rem, calc(100% - 1.5rem));
   background: var(--green-900);
@@ -526,7 +551,7 @@ input:focus, select:focus, button:focus-visible, a:focus-visible {
   box-shadow: var(--shadow);
   font-size: 0.92rem;
 }
-.confirm { z-index: 40; }
+.backdrop.confirm { z-index: 70; }
 
 @media (max-width: 720px) {
   .scroll-hint { display: block; }
