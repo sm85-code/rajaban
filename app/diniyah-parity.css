@@ -1,0 +1,187 @@
+/* Rajaban / Diniyah unified visual language.
+   Visual overrides only; original pages, permissions, table DOM and financial widths remain unchanged. */
+:root{
+ --green-950:#092b24;--green-900:#103a30;--green-800:#164c3c;--green-700:#20674e;
+ --gold:#ae8a4d;--gold-soft:#e9d9b6;--cream:#f7f6f1;--cream-2:#f1eee6;
+ --paper:#fff;--ink:#263d32;--muted-ink:#677a70;--line:#e4e9e3;
+ --primary:#16573f;--primary-ink:#fff;--shadow:0 16px 42px rgba(20,55,38,.055);
+}
+.rajaban-layout.is-authenticated .rajaban-main{
+ position:relative;isolation:isolate;
+ background:radial-gradient(ellipse at 78% 12%,rgba(201,173,112,.17) 0%,transparent 48%),
+ radial-gradient(ellipse at 5% 68%,rgba(51,109,80,.11) 0%,transparent 49%),
+ linear-gradient(160deg,#faf8f1 0%,#f1f3ed 57%,#f9f6ed 100%)!important;
+}
+.rajaban-layout.is-authenticated .rajaban-main::before{
+ content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+ background:url("/diniyah-heritage-silhouette.svg") center top / min(1320px,130vw) auto repeat-y;
+ opacity:.34;mask-image:linear-gradient(to bottom,rgba(0,0,0,.97),rgba(0,0,0,.73));
+}
+.rajaban-layout.is-authenticated .rajaban-main::after{
+ content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+ background:url("/islamic-geometry.svg") right 4% top 80px / 330px repeat;
+ opacity:.075;
+}
+.rajaban-layout.is-authenticated .rajaban-main>*{position:relative;z-index:1}
+.rajaban-layout.is-authenticated .rajaban-topbar{
+ background:linear-gradient(110deg,rgba(255,255,251,.98),rgba(250,246,235,.98));
+ border-bottom:1px solid #e7dcc9;
+}
+.rajaban-main h1,.rajaban-main h2,.rajaban-main h3,.rajaban-dialog h2{
+ font-family:var(--font-sans),system-ui,sans-serif;letter-spacing:-.025em;
+}
+.rajaban-main .section-head{position:relative;padding-bottom:.7rem;border-bottom:1px solid rgba(174,139,78,.26)}
+.rajaban-main .section-head::after{
+ content:"";position:absolute;left:0;bottom:-2px;width:84px;height:3px;
+ background:linear-gradient(90deg,#bc9250,#e5cb91,transparent);border-radius:2px;pointer-events:none;
+}
+.rajaban-main :is(.card,.finance-table-card,.login-card){
+ position:relative;border:1px solid #e6dfd2;border-radius:15px;
+ box-shadow:0 9px 32px rgba(22,60,40,.07);background:rgba(255,255,253,.97);
+}
+.rajaban-main .card:not(:has(> .table-shell)):not(:has(> .finance-scroll))::before,
+.rajaban-main .login-card::before{
+ content:"";position:absolute;right:14px;top:14px;width:115px;height:115px;z-index:0;
+ background:url("/islamic-geometry.svg") center/contain no-repeat;opacity:.10;pointer-events:none;
+}
+.rajaban-main .card:not(:has(> .table-shell))>*,
+.rajaban-main .login-card>*{position:relative;z-index:1}
+.rajaban-main .table-shell,.rajaban-main .finance-scroll{
+ border-radius:12px;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;
+}
+.rajaban-main table.data:not(.finance-table):not(.finance-rekon){
+ min-width:100%;width:max-content;border-collapse:separate;border-spacing:0;
+}
+.rajaban-main table.data:not(.finance-table):not(.finance-rekon) :is(th,td){
+ padding:.56rem .7rem;font-size:13px;line-height:1.5;
+}
+.rajaban-main table.data:not(.finance-table):not(.finance-rekon) thead th{
+ font-size:12px;font-weight:700;background:linear-gradient(180deg,#194b3b,#0e392d);
+ color:#fff9eb;border-bottom:2px solid #c9a665;
+}
+.rajaban-main table.data:not(.finance-table):not(.finance-rekon) tbody tr:nth-child(even) td{background:#f6f8f4}
+.rajaban-main table.data:not(.finance-table):not(.finance-rekon) tbody tr:hover td{background:#eaf2ea}
+.rajaban-main table.data.finance-table thead tr:first-child th{
+ background:linear-gradient(180deg,#194b3b,#0e392d);color:#fff9eb;border-bottom:2px solid #c9a665;
+}
+.rajaban-main .finance-page .finance-table :is(th,td).finance-col-no{
+ width:55px!important;min-width:55px!important;max-width:55px!important;
+ padding-left:2px!important;padding-right:2px!important;text-align:center!important;
+}
+.rajaban-main .btn:not(.outline):not(.danger){
+ background:linear-gradient(135deg,#195b43,#0f4936);
+ border-color:#15543d;box-shadow:0 4px 12px rgba(14,70,42,.12);
+}
+.rajaban-main .btn.outline{background:#fff;border:1px solid #d6e2d8;color:#245340}
+.rajaban-main .tab[aria-selected="true"]{
+ background:linear-gradient(145deg,#eff5e9,#f4eee0);
+ border-bottom-color:#bd9454;color:#104a36;
+}
+.rajaban-layout .rajaban-nav-link[aria-current="page"]{
+ background:#f4f3eb;border-color:#ece7d8;box-shadow:inset 3px 0 #b79960,0 5px 16px rgba(6,27,15,.1);
+}
+.rajaban-dialog-overlay{
+ z-index:100;place-items:center;
+ padding:max(.65rem,env(safe-area-inset-top)) max(.65rem,env(safe-area-inset-right))
+ max(.65rem,env(safe-area-inset-bottom)) max(.65rem,env(safe-area-inset-left));
+}
+.rajaban-dialog-overlay .rajaban-dialog{
+ display:flex;flex-direction:column;width:min(36rem,100%);max-height:100%;min-height:0;
+ overflow:hidden;border:1px solid #e1d6bf;border-top:3px solid #bd9454;padding:0;
+ background:#fffefa;border-radius:15px;
+}
+.rajaban-dialog-heading{
+ display:flex;flex:none;align-items:center;justify-content:space-between;gap:.75rem;
+ padding:.85rem 1rem;border-bottom:1px solid #e0e5db;
+}
+.rajaban-dialog-heading h2{min-width:0;overflow-wrap:anywhere;margin:0;font-size:17px;line-height:1.4}
+.rajaban-dialog-close{
+ flex:none;display:grid;place-items:center;min-width:40px;min-height:40px;
+ border:1px solid #d6e2d8;border-radius:9px;background:#fff;
+ font-size:1.4rem;color:#245340;cursor:pointer;
+}
+.rajaban-dialog-content{
+ min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:.85rem 1rem 1rem;
+}
+.rajaban-dialog-content>.desc{display:none}
+.rajaban-dialog-content>.form-grid,.rajaban-dialog-content>form{min-height:0;overflow:visible}
+.rajaban-dialog-content .dialog-actions{
+ position:sticky;bottom:0;background:#fffefa;z-index:2;
+ box-shadow:0 -9px 18px #fffefa;padding-top:.65rem;
+}
+@media screen{
+ body{font-size:13px;line-height:1.5;letter-spacing:0}
+ .rajaban-main h1,.rajaban-main .section-head h1{font-size:26px;line-height:1.25;font-weight:700}
+ .rajaban-main h2,.rajaban-main .section-head h2{font-size:17px;font-weight:700}
+ .rajaban-main .btn,.rajaban-main .btn.sm,.rajaban-main label{font-size:12px}
+ .rajaban-main input,.rajaban-main select,.rajaban-main textarea{font-size:13px}
+ .rajaban-main .badge{font-size:11px}
+ .rajaban-main .hint,.rajaban-main .lede{font-size:13px}
+ .rajaban-nav-link,.rajaban-topbar-heading strong{font-size:13px}
+ .rajaban-nav-caption,.rajaban-brand small,.rajaban-side-account small{font-size:11px}
+}
+@media screen and (max-width:920px){
+ .rajaban-layout.is-authenticated .rajaban-main::before{
+  background-size:660px auto;background-position:right -190px top 3px;opacity:.43;
+ }
+ .rajaban-layout.is-authenticated .rajaban-main::after{
+  background-size:230px;background-position:right -35px top 0;opacity:.055;
+ }
+ .rajaban-layout.is-authenticated .rajaban-topbar{
+  position:sticky;isolation:isolate;overflow:hidden;min-height:75px;
+  background:linear-gradient(111deg,#103e32 0%,#15503c 56%,#1f6046 100%)!important;
+  border-bottom:2px solid #bd9a5d!important;
+  box-shadow:0 7px 24px rgba(14,51,37,.18);
+ }
+ .rajaban-layout.is-authenticated .rajaban-topbar::before{
+  content:"";position:absolute;inset:0 0 0 42%;z-index:0;pointer-events:none;
+  background:url("/islamic-geometry.svg") right -22px center/180px auto repeat;opacity:.23;
+ }
+ .rajaban-layout.is-authenticated .rajaban-topbar>*{position:relative;z-index:1}
+ .rajaban-layout.is-authenticated .rajaban-topbar-heading small{color:#d3c4a5;font-weight:700}
+ .rajaban-layout.is-authenticated .rajaban-topbar-heading strong{color:#fff9ea;font-weight:800}
+ .rajaban-layout.is-authenticated .rajaban-topbar-account small{color:#e9d9b6}
+ .rajaban-layout.is-authenticated .rajaban-topbar .rajaban-avatar{
+  color:#f6dfaa;background:rgba(10,54,37,.56);border:1px solid rgba(229,204,148,.58);
+ }
+ .rajaban-layout.is-authenticated .rajaban-main .page,
+ .rajaban-layout.is-authenticated .rajaban-main .finance-page{padding-top:1.25rem}
+ .rajaban-bottom-nav{
+  border-top:1px solid rgba(181,146,83,.5);
+  background:linear-gradient(180deg,rgba(255,254,249,.98),rgba(249,246,235,.99));
+  box-shadow:0 -9px 28px rgba(13,58,37,.12),inset 0 1px #fff8e6;
+ }
+ .rajaban-bottom-link{position:relative;color:#6a7c6d}
+ .rajaban-bottom-link[aria-current="page"]{
+  color:#104a36;background:linear-gradient(145deg,#eff5e9,#f4eee0);
+  box-shadow:inset 0 0 0 1px rgba(191,160,97,.20);
+ }
+ .rajaban-bottom-link[aria-current="page"] .rajaban-bottom-icon{
+  color:#10523b;background:#e4eee0;border:1px solid rgba(178,144,83,.4);
+ }
+ .rajaban-bottom-link[aria-current="page"]::before{
+  content:"";position:absolute;top:0;width:25px;height:2px;background:#bd9454;border-radius:0 0 4px 4px;
+ }
+ .rajaban-dialog-overlay .rajaban-dialog{
+  max-height:calc(100dvh - 1.5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+ }
+ .rajaban-main table.data:not(.finance-table):not(.finance-rekon) :is(th,td){padding:.4rem .5rem;font-size:12px}
+ .rajaban-main table.data:not(.finance-table):not(.finance-rekon) thead th{font-size:11px}
+ .rajaban-main h1,.rajaban-main .section-head h1{font-size:22px}
+ .rajaban-main h2,.rajaban-main .section-head h2{font-size:16px}
+ .rajaban-main .hint,.rajaban-main .lede{font-size:12px}
+}
+@media(max-width:490px){
+ .rajaban-layout.is-authenticated .rajaban-main::before{
+  background-size:570px auto;background-position:right -172px top 0;opacity:.40;
+ }
+ .rajaban-layout.is-authenticated .rajaban-topbar{min-height:71px}
+ .rajaban-main .page,.rajaban-main .finance-page{padding-inline:.88rem}
+}
+@media print{
+ .rajaban-layout.is-authenticated .rajaban-main{background:white!important}
+ .rajaban-layout.is-authenticated .rajaban-main::before,
+ .rajaban-layout.is-authenticated .rajaban-main::after,
+ .rajaban-main .card::before,.rajaban-main .login-card::before{display:none!important}
+ .rajaban-main .finance-page table.data th,.rajaban-main .finance-page table.data td{print-color-adjust:exact}
+}
