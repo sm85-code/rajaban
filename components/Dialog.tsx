@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useId, type ReactNode } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 
 export function Dialog({
   title,
@@ -12,6 +13,9 @@ export function Dialog({
   children: ReactNode;
 }) {
   const titleId = useId();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => { setMounted(true); }, []);
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
       if (event.key === "Escape") onClose();
@@ -25,19 +29,26 @@ export function Dialog({
     };
   }, [onClose]);
 
-  return (
-    <div className="backdrop" onMouseDown={onClose}>
+  if (!mounted) return null;
+  return createPortal(
+    <div className="backdrop rajaban-dialog-overlay" onMouseDown={onClose}>
       <div
-        className="dialog"
+        className="dialog rajaban-dialog"
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         onMouseDown={(event) => event.stopPropagation()}
       >
-        <h2 id={titleId}>{title}</h2>
-        <p className="desc">Lengkapi isian, lalu simpan. Tabel tetap tersedia setelah form ditutup.</p>
-        {children}
+        <div className="rajaban-dialog-heading">
+          <h2 id={titleId}>{title}</h2>
+          <button className="rajaban-dialog-close" type="button" aria-label="Tutup dialog" onClick={onClose}>×</button>
+        </div>
+        <div className="rajaban-dialog-content">
+          <p className="desc">Lengkapi isian, lalu simpan. Tabel tetap tersedia setelah form ditutup.</p>
+          {children}
+        </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

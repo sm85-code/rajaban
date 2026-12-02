@@ -5,6 +5,7 @@ import "./globals.css";
 import "./visual-refinement.css";
 import "./table-compact.css";
 import "./emerald-heritage.css";
+import "./diniyah-parity.css";
 
 const display = Libre_Baskerville({
   subsets: ["latin"],
