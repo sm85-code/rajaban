@@ -111,7 +111,7 @@ export function KhatamanBoard() {
                         <SortHead label="Nama" sortKey="nama" sort={sort} onSort={toggleSort} className="sticky-nama" />
                         <SortHead label="L/P" sortKey="jenisKelamin" sort={sort} onSort={toggleSort} />
                         <SortHead label="Nama Orang Tua" sortKey="namaOrangTua" sort={sort} onSort={toggleSort} />
-                        <SortHead label="Tingkat" sortKey="tingkat" sort={sort} onSort={toggleSort} />
+                        <SortHead label="Kategori" sortKey="tingkat" sort={sort} onSort={toggleSort} />
                         <SortHead label="Bayar" sortKey="bayar" sort={sort} onSort={toggleSort} align="right" />
                         <SortHead label="Sisa" sortKey="sisa" sort={sort} onSort={toggleSort} align="right" />
                         <SortHead label="Keterangan" sortKey="keterangan" sort={sort} onSort={toggleSort} />
