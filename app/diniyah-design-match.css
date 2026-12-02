@@ -234,3 +234,50 @@
   .rajaban-layout .rajaban-main::after{display:none !important}
   .rajaban-main table.data:not(.finance-table):not(.finance-rekon){width:100%;min-width:0}
 }
+
+/* Keep the public ledger's guest header usable with Diniyah's wider Jakarta font.
+   Keep both links available at normal mobile widths; on very narrow screens the
+   logo still navigates to Catatan Iuran and the redundant text link is hidden. */
+@media screen and (max-width:540px){
+  .rajaban-layout.is-guest .rajaban-topbar{
+    padding-inline:.7rem;
+    gap:.45rem;
+  }
+  .rajaban-layout.is-guest .rajaban-topbar .rajaban-brand{
+    gap:.45rem;
+    min-width:0;
+    flex:1 1 auto;
+  }
+  .rajaban-layout.is-guest .rajaban-topbar .rajaban-brand img{
+    width:38px;
+    height:38px;
+  }
+  .rajaban-layout.is-guest .rajaban-topbar .rajaban-brand>span{
+    min-width:0;
+  }
+  .rajaban-layout.is-guest .rajaban-topbar .rajaban-brand strong{
+    font-size:.72rem;
+    white-space:nowrap;
+  }
+  .rajaban-layout.is-guest .rajaban-topbar .rajaban-brand small{
+    font-size:.55rem;
+    white-space:nowrap;
+  }
+  .rajaban-layout.is-guest .rajaban-guest-actions{
+    flex:0 0 auto;
+    gap:.4rem;
+  }
+  .rajaban-layout.is-guest .rajaban-guest-link{
+    font-size:.7rem;
+    white-space:nowrap;
+  }
+  .rajaban-layout.is-guest .rajaban-topbar .btn{
+    min-height:44px;
+    padding-inline:.52rem;
+    font-size:.72rem;
+    gap:.25rem;
+  }
+}
+@media screen and (max-width:370px){
+  .rajaban-layout.is-guest .rajaban-guest-link{display:none}
+}
