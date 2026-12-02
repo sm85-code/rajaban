@@ -129,3 +129,29 @@ describe("service token", () => {
     expect(response.status).toBe(401);
   });
 });
+
+describe("security headers", () => {
+  const fetchWorker = worker.fetch as unknown as (request: Request, bindings: typeof env) => Promise<Response>;
+
+  it("adds HSTS, CSP, frame and referrer headers to worker responses", async () => {
+    const response = await fetchWorker(new Request(`${ORIGIN}/api/saya`, { headers: { Origin: ORIGIN } }), env);
+    expect(response.headers.get("Strict-Transport-Security")).toContain("max-age=31536000");
+    expect(response.headers.get("X-Content-Type-Options")).toBe("nosniff");
+    expect(response.headers.get("X-Frame-Options")).toBe("DENY");
+    expect(response.headers.get("Referrer-Policy")).toBe("strict-origin-when-cross-origin");
+    expect(response.headers.get("Permissions-Policy")).toContain("camera=()");
+    expect(response.headers.get("Content-Security-Policy")).toContain("frame-ancestors 'none'");
+  });
+
+  it("adds the headers to asset responses served through the worker", async () => {
+    const response = await fetchWorker(new Request(`${ORIGIN}/setup-not-api.txt`), env);
+    expect(await response.text()).toBe("asset");
+    expect(response.headers.get("X-Frame-Options")).toBe("DENY");
+  });
+
+  it("redirects plain http to https", async () => {
+    const response = await fetchWorker(new Request("http://rajaban.banihusen.web.id/api/saya"), env);
+    expect(response.status).toBe(301);
+    expect(response.headers.get("Location")).toBe("https://rajaban.banihusen.web.id/api/saya");
+  });
+});

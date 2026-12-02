@@ -52,8 +52,38 @@ class HttpError extends Error {
   }
 }
 
+const SECURITY_HEADERS: Record<string, string> = {
+  "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+  "X-Content-Type-Options": "nosniff",
+  "X-Frame-Options": "DENY",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+  // Static Next.js export needs inline bootstrap scripts/styles; everything else is same-origin only.
+  "Content-Security-Policy":
+    "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+};
+
+/** Add security headers to every response the Worker produces (assets served first-hand get them from public/_headers). */
+function withSecurityHeaders(response: Response): Response {
+  if (response.status === 101 || response.webSocket) return response;
+  const out = new Response(response.body, response);
+  for (const [name, value] of Object.entries(SECURITY_HEADERS)) out.headers.set(name, value);
+  return out;
+}
+
 export default {
   async fetch(request, env): Promise<Response> {
+    const url = new URL(request.url);
+    if (url.protocol === "http:" && url.hostname !== "localhost" && url.hostname !== "127.0.0.1") {
+      url.protocol = "https:";
+      return Response.redirect(url.toString(), 301);
+    }
+    return withSecurityHeaders(await handle(request, env));
+  },
+} satisfies ExportedHandler<Env>;
+
+const handle = async (request: Request, env: Env): Promise<Response> => {
+  {
     const url = new URL(request.url);
     const started = Date.now();
     try {
@@ -88,8 +118,8 @@ export default {
       logRequest(request, url, status, started);
       return json({ error: message }, status);
     }
-  },
-} satisfies ExportedHandler<Env>;
+  }
+};
 
 function logRequest(request: Request, url: URL, status: number, started: number): void {
   console.log(
