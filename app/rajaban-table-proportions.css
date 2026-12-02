@@ -1,0 +1,113 @@
+
+/* Compact iuran ledgers only. The spreadsheet under Anggaran & Realisasi
+   retains its existing financial column sizes and two-tier header. */
+@media screen {
+  .rajaban-main table.data:not(.finance-table):not(.finance-rekon) {
+    width:max-content;
+    min-width:100%;
+    table-layout:auto;
+    font-weight:500;
+  }
+  .rajaban-main table.data:not(.finance-table):not(.finance-rekon) :is(th,td) {
+    padding:.52rem .7rem !important;
+    line-height:1.4;
+    vertical-align:middle;
+  }
+  .rajaban-main table.data:not(.finance-table):not(.finance-rekon) thead th {
+    padding:.67rem .7rem !important;
+    font-weight:700;
+  }
+  .rajaban-main table.data:not(.finance-table):not(.finance-rekon) tbody td {
+    padding:.54rem .7rem !important;
+    line-height:1.4;
+    font-weight:500;
+  }
+  /* The No. column is a genuine narrow index, not a generic padded cell. */
+  .rajaban-main table.data:not(.finance-table):not(.finance-rekon)
+    :is(th,td).sticky-no {
+    width:2.7rem;
+    min-width:2.7rem;
+    max-width:2.7rem;
+    padding-inline:.2rem !important;
+    text-align:center !important;
+    white-space:nowrap;
+  }
+  /* Preserve readable names, but remove the old fixed mobile width and
+     sticky positioning which waste space and overlap neighbouring columns. */
+  .rajaban-main table.data:not(.finance-table):not(.finance-rekon)
+    :is(th,td).sticky-nama {
+    position:static;
+    left:auto;
+    z-index:auto;
+    width:auto;
+    min-width:9rem;
+    max-width:18rem;
+    box-shadow:none;
+  }
+  .rajaban-main table.data:not(.finance-table):not(.finance-rekon)
+    thead th.sticky-nama {
+    position:sticky;
+    top:0;
+    z-index:4;
+  }
+  /* L/P needs one letter only, not a full content column. */
+  .rajaban-main table.data:not(.finance-table):not(.finance-rekon)
+    :is(th,td):nth-child(3):not(.num) {
+    width:3.15rem;
+    min-width:3.15rem;
+    max-width:3.15rem;
+    padding-inline:.32rem !important;
+    text-align:center;
+    white-space:nowrap;
+  }
+  .rajaban-main table.data:not(.finance-table):not(.finance-rekon)
+    td.nama {font-weight:500;line-height:1.4}
+  .rajaban-main table.data:not(.finance-table):not(.finance-rekon)
+    .sort-btn {min-height:30px;gap:.28rem}
+  .rajaban-main table.data:not(.finance-table):not(.finance-rekon)
+    .pay-btn {min-height:34px}
+  .rajaban-main table.data:not(.finance-table):not(.finance-rekon)
+    tbody tr:nth-child(even) td{background:#f6f8f4 !important}
+  .rajaban-layout .rajaban-main::before {
+    opacity:.43;
+    -webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,1),rgba(0,0,0,.85));
+    mask-image:linear-gradient(to bottom,rgba(0,0,0,1),rgba(0,0,0,.85));
+  }
+}
+@media screen and (max-width:767px) {
+  .rajaban-main table.data:not(.finance-table):not(.finance-rekon)
+    :is(th,td).sticky-no {
+    width:2.4rem;
+    min-width:2.4rem;
+    max-width:2.4rem;
+    padding-inline:.1rem !important;
+  }
+  .rajaban-main table.data:not(.finance-table):not(.finance-rekon)
+    :is(th,td).sticky-nama {
+    min-width:8.5rem;
+    max-width:13rem;
+  }
+  .rajaban-main table.data:not(.finance-table):not(.finance-rekon)
+    :is(th,td):nth-child(3):not(.num) {
+    width:2.7rem;
+    min-width:2.7rem;
+    max-width:2.7rem;
+    padding-inline:.25rem !important;
+  }
+  .rajaban-main table.data:not(.finance-table):not(.finance-rekon)
+    thead th {padding:.59rem .48rem !important;font-size:11px}
+  .rajaban-main table.data:not(.finance-table):not(.finance-rekon)
+    tbody td {padding:.5rem .48rem !important;font-size:12px;line-height:1.35}
+  .rajaban-layout .rajaban-main::before {
+    background-size:650px auto;
+    background-position:right -142px top 0;
+    opacity:.44;
+  }
+}
+@media screen and (max-width:490px) {
+  .rajaban-layout .rajaban-main::before {
+    background-size:570px auto;
+    background-position:right -128px top 0;
+    opacity:.40;
+  }
+}

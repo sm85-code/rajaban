@@ -7,6 +7,7 @@ import "./table-compact.css";
 import "./emerald-heritage.css";
 import "./diniyah-parity.css";
 import "./diniyah-design-match.css";
+import "./rajaban-table-proportions.css";
 
 const display = Cormorant_Garamond({
   subsets: ["latin"],
