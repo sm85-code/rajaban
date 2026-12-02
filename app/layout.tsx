@@ -1,22 +1,23 @@
 import type { Metadata, Viewport } from "next";
-import { Libre_Baskerville, Source_Sans_3 } from "next/font/google";
+import { Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
 import { Shell } from "@/components/Shell";
 import "./globals.css";
 import "./visual-refinement.css";
 import "./table-compact.css";
 import "./emerald-heritage.css";
 import "./diniyah-parity.css";
+import "./diniyah-design-match.css";
 
-const display = Libre_Baskerville({
+const display = Cormorant_Garamond({
   subsets: ["latin"],
-  weight: ["400", "700"],
+  weight: ["500", "600", "700"],
   variable: "--font-display",
   display: "swap",
 });
 
-const sans = Source_Sans_3({
+const sans = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  weight: ["400", "600", "700"],
+  weight: ["400", "500", "600", "700", "800"],
   variable: "--font-sans",
   display: "swap",
 });
