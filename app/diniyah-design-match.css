@@ -1,0 +1,236 @@
+/* Rajaban visual parity with the current Diniyah design system.
+   Reference: Diniyah redesign.css, table-layout.css, heritage-ornaments.css,
+   royal-mobile.css, compact-typography.css and dashboard-polish.css.
+   Presentation only: preserve all existing data, sorting, forms, navigation,
+   permissions and special finance spreadsheet column widths. */
+
+/* Shared Diniyah typography and palette. */
+:root {
+  --green-950:#092b24;
+  --green-900:#103a30;
+  --green-800:#164c3c;
+  --green-700:#20674e;
+  --gold:#ae8a4d;
+  --gold-soft:#e9d9b6;
+  --cream:#f7f6f1;
+  --cream-2:#f1eee6;
+  --paper:#fff;
+  --ink:#263d32;
+  --muted-ink:#677a70;
+  --line:#e4e9e3;
+  --primary:#16573f;
+  --primary-ink:#fff;
+}
+
+/* Diniyah uses the same ornamental SVG at every viewport. Rajaban's guest
+   ledger is public, so the background also appears when not signed in. */
+.rajaban-layout .rajaban-main {
+  position:relative;
+  isolation:isolate;
+  background:
+    radial-gradient(ellipse at 78% 12%,rgba(201,173,112,.17) 0%,transparent 48%),
+    radial-gradient(ellipse at 5% 68%,rgba(51,109,80,.11) 0%,transparent 49%),
+    linear-gradient(160deg,#faf8f1 0%,#f1f3ed 57%,#f9f6ed 100%) !important;
+}
+.rajaban-layout .rajaban-main::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  background-image:url("/diniyah-heritage-silhouette.svg");
+  background-position:center top 0;
+  background-size:min(1320px,130vw) auto;
+  background-repeat:repeat-y;
+  opacity:.34;
+  -webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.97),rgba(0,0,0,.73));
+  mask-image:linear-gradient(to bottom,rgba(0,0,0,.97),rgba(0,0,0,.73));
+}
+.rajaban-layout .rajaban-main::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  background-image:url("/islamic-geometry.svg");
+  background-position:right 4% top 80px;
+  background-size:330px;
+  background-repeat:repeat;
+  opacity:.075;
+}
+.rajaban-layout .rajaban-main>* {position:relative;z-index:1}
+.rajaban-main .page,.rajaban-main .finance-page{
+  width:100%;
+  max-width:1540px;
+  margin-inline:auto;
+  padding:clamp(1.35rem,2.7vw,2.15rem) clamp(1.05rem,3vw,2.8rem) 3rem;
+}
+
+/* Diniyah's exact compact type scale — no changes to printed ledgers. */
+@media screen {
+  body{font-size:13px;line-height:1.5;letter-spacing:0}
+  .rajaban-main h1,.rajaban-main .section-head h1{
+    font-size:26px;line-height:1.25;letter-spacing:-.025em;font-weight:700
+  }
+  .rajaban-main h2,.rajaban-main .section-head h2,.rajaban-dialog h2{
+    font-size:17px;letter-spacing:-.015em;font-weight:700
+  }
+  .rajaban-main :is(.btn,.btn.sm,label){font-size:12px}
+  .rajaban-main :is(input,select,textarea){font-size:13px}
+  .rajaban-main :is(.hint,.lede){font-size:13px}
+  .rajaban-nav-link,.rajaban-topbar-heading strong{font-size:13px}
+  .rajaban-nav-caption,.rajaban-brand small,.rajaban-side-account small{font-size:11px}
+}
+
+/* Diniyah standard tables: spacious cells, forest headers, horizontal overflow.
+   Finance spreadsheets are excluded: their column widths and two-row headers
+   already follow separate layout requirements. */
+.rajaban-main .card,.rajaban-main .finance-table-card{
+  min-width:0;
+  border-color:#e6dfd2;
+  border-radius:15px;
+  box-shadow:0 9px 32px rgba(22,60,40,.07);
+  background:rgba(255,255,253,.97);
+}
+.rajaban-main .table-shell {
+  border:1px solid #e3e8e2;
+  border-radius:12px;
+  max-width:100%;
+  max-height:none;
+  overflow:auto;
+  scrollbar-width:thin;
+  scrollbar-color:#c2cbc0 transparent;
+  background:#fff;
+  overscroll-behavior-x:contain;
+}
+.rajaban-main .card>.table-shell{border:0;border-radius:inherit}
+.rajaban-main table.data:not(.finance-table):not(.finance-rekon){
+  width:max-content;
+  min-width:100%;
+  table-layout:auto;
+  border-collapse:separate;
+  border-spacing:0;
+  font-size:13px;
+  line-height:1.5;
+  color:#2e4337;
+}
+.rajaban-main table.data:not(.finance-table):not(.finance-rekon) :is(th,td){
+  box-sizing:border-box;
+  overflow-wrap:break-word;
+  word-break:normal;
+}
+.rajaban-main table.data:not(.finance-table):not(.finance-rekon) thead th{
+  position:sticky;
+  top:0;
+  z-index:4;
+  padding:1rem 1.2rem !important;
+  background:#164737 !important;
+  color:#fff !important;
+  border:0 !important;
+  border-bottom:2px solid #b69a63 !important;
+  text-align:left;
+  vertical-align:middle;
+  font-size:12px;
+  font-weight:700;
+  line-height:1.5;
+  letter-spacing:.006em;
+  text-transform:none;
+  white-space:nowrap;
+  box-shadow:none;
+}
+.rajaban-main table.data:not(.finance-table):not(.finance-rekon) thead th:first-child{padding-left:1.3rem !important}
+.rajaban-main table.data:not(.finance-table):not(.finance-rekon) thead th:last-child{padding-right:1.3rem !important}
+.rajaban-main table.data:not(.finance-table):not(.finance-rekon) tbody td{
+  padding:.95rem 1.2rem !important;
+  vertical-align:middle;
+  background:#fff;
+  border:0;
+  border-bottom:1px solid #ecf0eb !important;
+  color:#304a3b;
+  font-size:13px;
+  line-height:1.65;
+  letter-spacing:0;
+  white-space:normal;
+  overflow-wrap:break-word;
+  text-overflow:clip;
+}
+.rajaban-main table.data:not(.finance-table):not(.finance-rekon) tbody td:first-child{padding-left:1.3rem !important}
+.rajaban-main table.data:not(.finance-table):not(.finance-rekon) tbody td:last-child{padding-right:1.3rem !important}
+.rajaban-main table.data:not(.finance-table):not(.finance-rekon) tbody tr:nth-child(even) td{background:#f8faf7 !important}
+.rajaban-main table.data:not(.finance-table):not(.finance-rekon) tbody tr:hover td{background:#f0f5ef !important}
+.rajaban-main table.data:not(.finance-table):not(.finance-rekon) tbody tr:last-child td{border-bottom:0 !important}
+.rajaban-main table.data:not(.finance-table):not(.finance-rekon) tfoot td{
+  background:#edf3ec !important;
+  color:#1a4d36;
+  font-weight:750;
+  border-top:2px solid #c6dac8;
+  padding:.92rem 1.2rem !important;
+}
+.rajaban-main table.data:not(.finance-table):not(.finance-rekon) .num{
+  text-align:right;
+  font-variant-numeric:tabular-nums
+}
+
+/* Diniyah's matching mobile emerald/gold finishing. */
+@media screen and (max-width:920px){
+  .rajaban-layout .rajaban-main {
+    background:
+      radial-gradient(ellipse at 100% 13%,rgba(197,166,96,.22),transparent 54%),
+      radial-gradient(ellipse at 0% 70%,rgba(60,112,83,.13),transparent 54%),
+      linear-gradient(160deg,#faf8ef 0%,#eff3eb 56%,#faf7ef 100%) !important;
+  }
+  .rajaban-layout .rajaban-main::before{
+    background-position:right -116px top 2px;
+    background-size:740px auto;
+    opacity:.32;
+  }
+  .rajaban-layout .rajaban-main::after{opacity:.045}
+  .rajaban-layout .rajaban-main :is(.page,.finance-page){padding-top:1.25rem}
+  .rajaban-layout .rajaban-main .table-shell{
+    border:1px solid #e4dbc8;
+    border-radius:13px;
+    box-shadow:0 4px 16px rgba(24,67,45,.055);
+  }
+  .rajaban-main table.data:not(.finance-table):not(.finance-rekon) thead th{
+    padding:.9rem 1rem !important;
+    background:linear-gradient(180deg,#194b3b,#0e392d) !important;
+    color:#fff9eb !important;
+    border-bottom:2px solid #c9a665 !important;
+    box-shadow:inset 0 1px rgba(255,245,218,.12);
+  }
+  .rajaban-main table.data:not(.finance-table):not(.finance-rekon) tbody td{
+    padding:.86rem 1rem !important;
+  }
+  .rajaban-main table.data:not(.finance-table):not(.finance-rekon) tbody tr:nth-child(even) td{
+    background:#f6f8f4 !important;
+  }
+  .rajaban-layout .rajaban-main .card{
+    border:1px solid #e1d6bf;
+    border-radius:15px;
+    box-shadow:0 15px 38px rgba(25,70,48,.085),0 1px rgba(255,255,255,.82) inset;
+  }
+}
+@media screen and (max-width:767px){
+  body{font-size:12px}
+  .rajaban-main h1,.rajaban-main .section-head h1{font-size:22px}
+  .rajaban-main h2,.rajaban-main .section-head h2,.rajaban-dialog h2{font-size:16px}
+  .rajaban-main :is(.hint,.lede){font-size:12px}
+  .rajaban-main table.data:not(.finance-table):not(.finance-rekon) tbody td{font-size:12px}
+  .rajaban-main table.data:not(.finance-table):not(.finance-rekon) thead th{font-size:11px}
+}
+@media screen and (max-width:490px){
+  .rajaban-layout .rajaban-main::before{
+    background-size:610px auto;
+    background-position:right -145px top 0;
+    opacity:.30;
+  }
+  .rajaban-main .page,.rajaban-main .finance-page{
+    padding-inline:clamp(.88rem,3.5vw,1.1rem);
+  }
+}
+@media print{
+  .rajaban-layout .rajaban-main{background:#fff !important}
+  .rajaban-layout .rajaban-main::before,
+  .rajaban-layout .rajaban-main::after{display:none !important}
+  .rajaban-main table.data:not(.finance-table):not(.finance-rekon){width:100%;min-width:0}
+}
