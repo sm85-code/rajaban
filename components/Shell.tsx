@@ -79,7 +79,7 @@ function Navigation({ children }: { children: ReactNode }) {
       </aside>
     </> : null}
     <div className="rajaban-workspace">
-      <header className="rajaban-topbar">
+      <header className={"rajaban-topbar" + (!isLoggedIn && pathname === "/" ? " rajaban-public-hero" : "")}>
         {isLoggedIn ? <>
           <div className="rajaban-topbar-heading">
             <button type="button" className="rajaban-hamburger" aria-label={open ? "Tutup menu" : "Buka menu"} aria-controls="rajaban-navigation" aria-expanded={open} onClick={() => setOpen(value => !value)}><NavigationIcon name="menu" /></button>
@@ -87,7 +87,7 @@ function Navigation({ children }: { children: ReactNode }) {
           </div>
           <div className="rajaban-topbar-account"><span className="rajaban-online-dot" /><small>{user ? ROLE_LABEL[user.role] : ""}</small><span className="rajaban-avatar" title={user?.displayName}>{(user?.displayName || "P").slice(0, 1).toUpperCase()}</span></div>
         </> : <>
-          <Brand />
+          {pathname === "/" ? <div className="rajaban-public-hero-content"><div className="rajaban-public-hero-brand"><img src="/madrasah-bani-husen.png" alt="Logo Madrasah Diniyah Bani Husen" width={64} height={64}/><div><span>MADRASAH DINIYAH</span><strong>Bani Husen</strong><small>Pangandaran</small></div></div><div className="rajaban-public-hero-copy"><h1>Rajaban</h1><p>Peringatan Isra&apos; Mi&apos;raj, Haul Masyayikh dan Khotmil Qur&apos;an wal Kutub.</p></div></div> : <Brand />}
           <div className="rajaban-guest-actions">
             <Link href="/" className="rajaban-guest-link" aria-current={pathname === "/" ? "page" : undefined}>Catatan Iuran</Link>
             {!loading && <Link href="/masuk" className="btn sm"><Icon name="login" />Masuk</Link>}
