@@ -6,13 +6,11 @@ import { hitungIuran } from "@/lib/iuran";
 import type { Santri } from "@/lib/types";
 import { formatNominalInput, formatRupiah, formatTanggal } from "@/lib/uang";
 import { JENIS_KELAMIN_OPTIONS, TINGKAT_OPTIONS, canEditKhataman, parseJumlah, parseTanggal, uppercaseNama, type JenisKelamin, type Tingkat } from "@/lib/validate";
-import { sortSantriKhataman } from "@/lib/khataman-sort";
 import { Dialog } from "./Dialog";
 import { NonKhatamanBoard } from "./NonKhatamanBoard";
 import { Icon } from "./Icons";
 import { useAuth, useConfirm, useToast } from "./Providers";
 
-type SortKey = "nama" | "jenisKelamin" | "namaOrangTua" | "tingkat" | "bayar" | "sisa" | "keterangan";
 type Tab = "khataman" | "non";
 
 export function KhatamanBoard() {
@@ -24,7 +22,6 @@ export function KhatamanBoard() {
   const [items, setItems] = useState<Santri[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [sort, setSort] = useState<{ key: SortKey | null; desc: boolean }>({ key: null, desc: false });
   const [santriForm, setSantriForm] = useState<Santri | "new" | null>(null);
   const [cicilanId, setCicilanId] = useState<string | null>(null);
 
@@ -44,7 +41,7 @@ export function KhatamanBoard() {
     void load();
   }, [load]);
 
-  const rows = useMemo(() => sortSantriKhataman(items, sort), [items, sort]);
+  const rows = items;
 
   const totals = useMemo(() => {
     const known = rows.map((row) => row.sisa).filter((value): value is number => value != null);
@@ -53,10 +50,6 @@ export function KhatamanBoard() {
       sisa: known.length ? known.reduce((sum, value) => sum + value, 0) : null,
     };
   }, [rows]);
-
-  function toggleSort(key: SortKey) {
-    setSort((current) => ({ key, desc: current.key === key ? !current.desc : false }));
-  }
 
   async function removeSantri(row: Santri) {
     const ok = await confirm({
@@ -107,14 +100,14 @@ export function KhatamanBoard() {
                     <caption className="sr-only">Catatan Pembayaran Iuran Kegiatan</caption>
                     <thead>
                       <tr>
-                        <th className="sticky-no" aria-sort={sort.key === null ? "ascending" : "none"}><button type="button" className="sort-btn" onClick={() => setSort({ key: null, desc: false })}>No.</button></th>
-                        <SortHead label="Nama" sortKey="nama" sort={sort} onSort={toggleSort} className="sticky-nama" />
-                        <SortHead label="L/P" sortKey="jenisKelamin" sort={sort} onSort={toggleSort} />
-                        <SortHead label="Nama Orang Tua" sortKey="namaOrangTua" sort={sort} onSort={toggleSort} />
-                        <SortHead label="Kategori" sortKey="tingkat" sort={sort} onSort={toggleSort} />
-                        <SortHead label="Bayar" sortKey="bayar" sort={sort} onSort={toggleSort} align="right" />
-                        <SortHead label="Sisa" sortKey="sisa" sort={sort} onSort={toggleSort} align="right" />
-                        <SortHead label="Keterangan" sortKey="keterangan" sort={sort} onSort={toggleSort} />
+                        <th className="sticky-no">No.</th>
+                        <th className="sticky-nama">Nama</th>
+                        <th>L/P</th>
+                        <th>Nama Orang Tua</th>
+                        <th>Kategori</th>
+                        <th className="num">Bayar</th>
+                        <th className="num">Sisa</th>
+                        <th>Keterangan</th>
                         {canEdit ? <th>Aksi</th> : null}
                       </tr>
                     </thead>
@@ -198,31 +191,6 @@ export function KhatamanBoard() {
         />
       ) : null}
     </div>
-  );
-}
-
-function SortHead({
-  label,
-  sortKey,
-  sort,
-  onSort,
-  className,
-  align,
-}: {
-  label: string;
-  sortKey: SortKey;
-  sort: { key: SortKey | null; desc: boolean };
-  onSort: (key: SortKey) => void;
-  className?: string;
-  align?: "right";
-}) {
-  const active = sort.key === sortKey;
-  return (
-    <th className={`${className ?? ""} ${align === "right" ? "num" : ""}`.trim()} aria-sort={active ? (sort.desc ? "descending" : "ascending") : "none"}>
-      <button type="button" className="sort-btn" onClick={() => onSort(sortKey)}>
-        {label} <span aria-hidden="true">{active ? (sort.desc ? "↓" : "↑") : "↕"}</span>
-      </button>
-    </th>
   );
 }
 
