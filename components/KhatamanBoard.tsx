@@ -24,7 +24,7 @@ export function KhatamanBoard() {
   const [items, setItems] = useState<Santri[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [sort, setSort] = useState<{ key: SortKey | null; desc: boolean }>({ key: "tingkat", desc: false });
+  const [sort, setSort] = useState<{ key: SortKey | null; desc: boolean }>({ key: null, desc: false });
   const [santriForm, setSantriForm] = useState<Santri | "new" | null>(null);
   const [cicilanId, setCicilanId] = useState<string | null>(null);
 
@@ -107,7 +107,7 @@ export function KhatamanBoard() {
                     <caption className="sr-only">Catatan Pembayaran Iuran Kegiatan</caption>
                     <thead>
                       <tr>
-                        <th className="sticky-no">No.</th>
+                        <th className="sticky-no" aria-sort={sort.key === null ? "ascending" : "none"}><button type="button" className="sort-btn" onClick={() => setSort({ key: null, desc: false })}>No.</button></th>
                         <SortHead label="Nama" sortKey="nama" sort={sort} onSort={toggleSort} className="sticky-nama" />
                         <SortHead label="L/P" sortKey="jenisKelamin" sort={sort} onSort={toggleSort} />
                         <SortHead label="Nama Orang Tua" sortKey="namaOrangTua" sort={sort} onSort={toggleSort} />

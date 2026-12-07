@@ -25,8 +25,8 @@ describe("Khataman default sort", () => {
     expect(sortSantriKhataman(input, { key: "tingkat", desc: false }).map((row) => row.id))
       .toEqual(["4", "3", "2", "1"]);
   });
-  it("keeps an alphabetical default even without an active sort field", () => {
+  it("preserves the stored API order by default", () => {
     expect(sortSantriKhataman(input, { key: null, desc: false }).map((row) => row.id))
-      .toEqual(["4", "3", "2", "1"]);
+      .toEqual(["1", "2", "3", "4"]);
   });
 });
