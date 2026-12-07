@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { api } from "@/lib/api";
-import { hitungNonKhataman } from "@/lib/non-khataman";
+import { hitungNonKhataman, DEFAULT_NON_KHATAMAN_ROWS, visibleNonKhatamanRows } from "@/lib/non-khataman";
 import type { Cicilan } from "@/lib/types";
 import { formatNominalInput, formatRupiah, formatTanggal } from "@/lib/uang";
 import { parseJumlah, parseTanggal, uppercaseNama } from "@/lib/validate";
@@ -29,6 +29,8 @@ export function NonKhatamanBoard() {
   const canEdit = user?.role === "admin" || user?.role === "bendahara_non_khataman";
   const [items, setItems] = useState<NonSantri[]>([]);
   const [loading, setLoading] = useState(true);
+  const [visibleLimit, setVisibleLimit] = useState(DEFAULT_NON_KHATAMAN_ROWS);
+  const [addingRow, setAddingRow] = useState(false);
   const [error, setError] = useState("");
   const [sort, setSort] = useState<{ key: SortKey | null; desc: boolean }>({ key: null, desc: false });
   const [editRow, setEditRow] = useState<NonSantri | null>(null);
@@ -49,7 +51,7 @@ export function NonKhatamanBoard() {
   useEffect(() => { void load(); }, [load]);
 
   const rows = useMemo(() => {
-    const copy = [...items];
+    const copy = visibleNonKhatamanRows(items, visibleLimit);
     if (sort.key) {
       const key = sort.key;
       const multiplier = sort.desc ? -1 : 1;
@@ -59,7 +61,7 @@ export function NonKhatamanBoard() {
       });
     }
     return copy;
-  }, [items, sort]);
+  }, [items, sort, visibleLimit]);
   const registered = items.filter((row) => Boolean(row.nama));
   const totalBayar = registered.reduce((sum, row) => sum + row.bayar, 0);
   const totalSisa = registered.reduce((sum, row) => sum + (row.sisa ?? 0), 0);
@@ -87,16 +89,26 @@ export function NonKhatamanBoard() {
     } catch (caught) { notify(caught instanceof Error ? caught.message : "Gagal mengosongkan."); }
   }
   async function addRow() {
+    if (addingRow || loading) return;
+    // Reuse an existing empty numbered slot before allocating a new database row.
+    if (rows.length < items.length) {
+      setVisibleLimit(old => Math.max(old, rows.length) + 1);
+      notify("Baris baru ditambahkan");
+      return;
+    }
+    setAddingRow(true);
     try {
       await api("/api/non-khataman", { method: "POST" });
+      setVisibleLimit(old => Math.max(old, items.length) + 1);
       notify("Baris baru ditambahkan");
       await load();
     } catch (caught) { notify(caught instanceof Error ? caught.message : "Gagal menambah baris."); }
+    finally { setAddingRow(false); }
   }
 
   return (
     <>
-      {canEdit ? <div className="table-toolbar"><button className="btn sm" type="button" onClick={() => void addRow()}><Icon name="plus" />Tambah Baris</button></div> : null}
+      {canEdit ? <div className="table-toolbar"><button className="btn sm" type="button" disabled={loading || addingRow || Boolean(error)} onClick={() => void addRow()}><Icon name="plus" />Tambah Baris</button></div> : null}
       {error ? <div className="alert" role="alert"><p>{error}</p><button type="button" className="btn outline sm" onClick={() => void load()}><Icon name="refresh" />Muat ulang</button></div> : null}
       {loading ? <p>Memuat data...</p> : (
         <>
