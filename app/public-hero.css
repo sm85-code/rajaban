@@ -28,3 +28,53 @@
  .rajaban-public-hero-copy p{font-size:12px}
 }
 @media(max-width:370px){.rajaban-layout.is-guest .rajaban-topbar.rajaban-public-hero{padding:12px;flex-wrap:wrap}.rajaban-public-hero-content{flex-basis:100%}}
+
+
+/* Public homepage only: same centred composition as the Diniyah exam portal.
+   Slightly wider for the eight-column Khataman ledger; tables scroll locally. */
+@media screen {
+ .rajaban-layout.is-guest .rajaban-workspace:has(> .rajaban-public-hero){
+  --public-portal-width:1120px;
+  --public-portal-gutter:16px;
+  background:radial-gradient(ellipse at 85% 10%,#ece9db 0%,transparent 60%),#f7f6f1;
+ }
+ .rajaban-layout.is-guest .rajaban-topbar.rajaban-public-hero{
+  box-sizing:border-box;width:calc(100% - 2 * var(--public-portal-gutter));max-width:var(--public-portal-width);
+  margin:20px auto 0;flex:none;
+ }
+ .rajaban-layout.is-guest .rajaban-public-hero + .rajaban-main{
+  box-sizing:border-box;width:100%;background:transparent !important;
+ }
+ .rajaban-layout.is-guest .rajaban-public-hero + .rajaban-main::before,
+ .rajaban-layout.is-guest .rajaban-public-hero + .rajaban-main::after{display:none}
+ .rajaban-layout.is-guest .rajaban-public-hero + .rajaban-main .page{
+  box-sizing:border-box;width:calc(100% - 2 * var(--public-portal-gutter));max-width:var(--public-portal-width);
+  margin:18px auto 0;padding:22px;min-width:0;
+  background:#fffefa;border:1px solid #dce5dc;border-radius:15px;box-shadow:0 5px 20px #153b2610;
+ }
+ .rajaban-layout.is-guest .rajaban-public-hero + .rajaban-main .tab-strip{
+  display:flex;align-items:center;justify-content:flex-start;gap:4px;
+  padding:3px;margin:0 0 16px;border:0;border-radius:8px;background:#edf3ed;
+ }
+ .rajaban-layout.is-guest .rajaban-public-hero + .rajaban-main .tab{
+  flex:0 0 auto;min-height:40px;padding:6px 14px;border:0;border-radius:7px;
+  background:transparent;color:#315540;font-size:12px;font-weight:650;line-height:1.3;
+ }
+ .rajaban-layout.is-guest .rajaban-public-hero + .rajaban-main .tab[aria-selected="true"]{
+  background:#174534;color:#fff;box-shadow:0 2px 6px #133a2520;
+ }
+ .rajaban-layout.is-guest .rajaban-public-hero + .rajaban-main .tab:focus-visible{outline:2px solid #a38343;outline-offset:2px}
+ .rajaban-layout.is-guest .rajaban-public-hero + .rajaban-main [role="tabpanel"]{min-width:0}
+ .rajaban-layout.is-guest .rajaban-public-hero + .rajaban-main .card{
+  min-width:0;max-width:100%;border:1px solid #d9e4d9;border-radius:10px;box-shadow:none;
+ }
+ .rajaban-layout.is-guest .rajaban-public-hero + .rajaban-main .card>.table-shell{
+  border:0;border-radius:inherit;box-shadow:none;max-height:none;overflow-x:auto;
+ }
+}
+@media screen and (max-width:640px){
+ .rajaban-layout.is-guest .rajaban-workspace:has(> .rajaban-public-hero){--public-portal-gutter:10px}
+ .rajaban-layout.is-guest .rajaban-topbar.rajaban-public-hero{margin:10px auto 0}
+ .rajaban-layout.is-guest .rajaban-public-hero + .rajaban-main .page{margin:12px auto 0;padding:14px 10px;border-radius:12px}
+ .rajaban-layout.is-guest .rajaban-public-hero + .rajaban-main .tab{flex:1;padding:7px 6px;font-size:11px}
+}
