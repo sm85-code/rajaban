@@ -1,0 +1,30 @@
+/* Public Rajaban header follows Diniyah's public exam hero. */
+.rajaban-layout.is-guest .rajaban-topbar.rajaban-public-hero {
+ position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:flex-start;
+ margin:20px clamp(1.05rem,3vw,2.8rem) 0;padding:22px 28px;
+ min-height:0;border-radius:18px;background:linear-gradient(125deg,#103a2e,#174c39 65%,#20634b);
+ border:1px solid #967b47;color:#fff;box-shadow:0 10px 28px #123b2620;backdrop-filter:none;
+}
+.rajaban-public-hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:url("/diniyah-heritage-silhouette.svg") no-repeat right -80px bottom -24px/480px auto;opacity:.12}
+.rajaban-public-hero-content{min-width:0;flex:1}
+.rajaban-public-hero-brand{display:flex;align-items:center;gap:12px}
+.rajaban-public-hero-brand img{object-fit:contain;background:transparent;border:0;border-radius:0;padding:0;flex:none;width:64px;height:64px}
+.rajaban-public-hero-brand div{display:grid;gap:1px}
+.rajaban-public-hero-brand span{font-size:10px;letter-spacing:.16em;color:#e9d19a;font-weight:700}
+.rajaban-public-hero-brand strong{font-family:var(--font-display),serif;font-size:25px;line-height:1.05;color:#fff}
+.rajaban-public-hero-brand small{font-size:11px;color:#d9e8dd}
+.rajaban-public-hero-copy{margin-top:17px}
+.rajaban-public-hero-copy h1{color:#fff;font-family:var(--font-sans),sans-serif;font-weight:750;font-size:clamp(22px,4.4vw,34px);line-height:1.2;margin:0 0 6px}
+.rajaban-public-hero-copy p{color:#e4eee7;font-size:13px;line-height:1.6;max-width:490px;margin:0}
+.rajaban-layout.is-guest .rajaban-public-hero .rajaban-guest-link{display:none}
+.rajaban-layout.is-guest .rajaban-public-hero .btn{background:#fff;color:#174534;border:1px solid #e9d19a}
+@media(max-width:640px){
+ .rajaban-layout.is-guest .rajaban-topbar.rajaban-public-hero{margin:10px 10px 0;padding:16px 17px;border-radius:14px;gap:8px}
+ .rajaban-public-hero-brand img{width:48px;height:48px}
+ .rajaban-public-hero-brand{gap:8px}
+ .rajaban-public-hero-copy{margin-top:12px}
+ .rajaban-public-hero-brand span{font-size:9px}
+ .rajaban-public-hero-brand strong{font-size:23px}
+ .rajaban-public-hero-copy p{font-size:12px}
+}
+@media(max-width:370px){.rajaban-layout.is-guest .rajaban-topbar.rajaban-public-hero{padding:12px;flex-wrap:wrap}.rajaban-public-hero-content{flex-basis:100%}}
