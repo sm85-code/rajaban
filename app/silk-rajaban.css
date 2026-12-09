@@ -70,3 +70,29 @@
  .rajaban-layout .rajaban-bottom-link>span:last-child{white-space:normal;overflow-wrap:anywhere;text-align:center;font-size:clamp(.59rem,2.6vw,.71rem)}
  .rajaban-layout .rajaban-main .btn,.rajaban-dialog :is(.btn,.icon-btn,button){min-height:44px}
 }
+
+/* Restore intrinsic widths for non-gender columns; keep scroll inside the card. */
+@media screen {
+ .rajaban-layout .rajaban-main .tab-strip[aria-label="Data Santri"]{display:flex;align-items:stretch;width:100%;box-sizing:border-box}
+ .rajaban-layout .rajaban-main .tab-strip[aria-label="Data Santri"]>.tab{flex:1 1 0;min-width:0;max-width:none;text-align:center;white-space:normal;justify-content:center}
+ .rajaban-layout .rajaban-main table.data:is(.users-ledger,.non-khataman-ledger,.khataman-ledger){table-layout:auto!important;width:max-content!important;min-width:100%;max-width:none!important}
+ .rajaban-layout .rajaban-main table.data:is(.users-ledger,.non-khataman-ledger,.khataman-ledger) :is(th,td){box-sizing:border-box;overflow:visible;text-overflow:clip;white-space:nowrap;padding-inline:.65rem!important}
+ .rajaban-layout .rajaban-main table.data:is(.users-ledger,.non-khataman-ledger,.khataman-ledger) :is(th,td).sticky-no{width:2.7rem;min-width:2.7rem;max-width:2.7rem;padding-inline:.3rem!important;text-align:center}
+ .rajaban-layout .rajaban-main table.data:is(.users-ledger,.non-khataman-ledger,.khataman-ledger) :is(th,td).sticky-nama{min-width:9rem;max-width:none;width:auto;position:static;white-space:nowrap}
+ .rajaban-layout .rajaban-main table.data:is(.users-ledger,.non-khataman-ledger,.khataman-ledger) thead th.sticky-nama{position:sticky;top:0;z-index:4}
+ .rajaban-layout .rajaban-main table.data.non-khataman-ledger :is(th,td):nth-child(3){width:auto;min-width:6rem;max-width:none;padding-inline:.65rem!important;text-align:center}
+ .rajaban-layout .rajaban-main table.data.users-ledger :is(th,td):nth-child(3){width:auto;min-width:8rem;max-width:none;padding-inline:.65rem!important;text-align:left}
+ .rajaban-layout .rajaban-main table.data.users-ledger :is(th,td):nth-child(4){min-width:12rem;max-width:none;width:auto;white-space:nowrap}
+ .rajaban-layout .rajaban-main table.data.users-ledger :is(th,td):last-child{min-width:7rem;text-align:center}
+ .rajaban-layout .rajaban-main table.data.users-ledger .actions{display:flex;justify-content:center;gap:.4rem;flex-wrap:nowrap}
+ .rajaban-layout .rajaban-main table.data.users-ledger .icon-btn{flex:none;width:40px;height:40px;min-width:40px;min-height:40px}
+ .rajaban-layout .rajaban-main table.data.khataman-ledger :is(th,td):nth-child(3){width:3.15rem;min-width:3.15rem;max-width:3.15rem;text-align:center;padding-inline:.3rem!important}
+ .rajaban-layout .rajaban-main table.data:is(.non-khataman-ledger,.khataman-ledger) .pay-btn,.rajaban-layout .rajaban-main table.data:is(.non-khataman-ledger,.khataman-ledger) .badge{white-space:nowrap;max-width:none}
+ /* Spreadsheet controls retain cell geometry; show outlines only on focus. */
+ .rajaban-layout .rajaban-main .finance-page table.data :is(input.finance-input,select.finance-select){border:1px solid transparent!important;background:transparent!important;box-shadow:none!important}
+ .rajaban-layout .rajaban-main .finance-page table.data :is(input.finance-input,select.finance-select):enabled:hover:not(:focus){border-color:transparent!important;background:transparent!important}
+ .rajaban-layout .rajaban-main .finance-page table.data :is(input.finance-input,select.finance-select):enabled:focus{border-color:var(--silk-focus)!important;background:var(--silk-surface)!important;outline:none!important}
+}
+@media screen and (max-width:920px){
+ .rajaban-layout .rajaban-main table.data.users-ledger .icon-btn{width:44px;height:44px;min-width:44px;min-height:44px}
+}

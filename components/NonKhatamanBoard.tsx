@@ -114,7 +114,7 @@ export function NonKhatamanBoard() {
         <>
           <div className="card">
             <div className="table-shell" role="region" aria-label="Catatan pembayaran Non-Khataman" tabIndex={0}>
-              <table className="data">
+              <table className="data non-khataman-ledger">
                 <caption className="sr-only">Catatan pembayaran iuran santri Non-Khataman</caption>
                 <thead>
                   <tr>
