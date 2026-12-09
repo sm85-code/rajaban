@@ -9,6 +9,8 @@ import "./diniyah-parity.css";
 import "./diniyah-design-match.css";
 import "./rajaban-table-proportions.css";
 import "./public-hero.css";
+import "./silk-tokens.css";
+import "./silk-rajaban.css";
 
 const display = Cormorant_Garamond({
   subsets: ["latin"],
