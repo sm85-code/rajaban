@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { api } from "@/lib/api";
+import { normalizeRajabanPath } from "@/lib/navigation";
 import { ROLE_LABEL } from "@/lib/validate";
 import { Icon } from "./Icons";
 import { Providers, useAuth } from "./Providers";
@@ -39,8 +40,8 @@ function Navigation({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const isLoggedIn = Boolean(user);
   const visible = menu.filter(item => item.href === "/" || (user && (item.href !== "/pengguna" || user.role === "admin")));
-  const page = pathname === "/menu-2" ? "/anggaran-realisasi" : pathname;
-  const active = visible.find(item => item.href === page) ?? visible[0];
+  const page = normalizeRajabanPath(pathname);
+  const active = visible.find(item => item.href === page);
 
   useEffect(() => { setOpen(false); }, [pathname]);
   useEffect(() => {
@@ -62,7 +63,7 @@ function Navigation({ children }: { children: ReactNode }) {
         <div className="rajaban-sidebar-brand"><Brand /><button type="button" className="rajaban-side-close" aria-label="Tutup menu" onClick={() => setOpen(false)}>×</button></div>
         <nav className="rajaban-side-nav" aria-label="Menu utama">
           <p className="rajaban-nav-caption">KEUANGAN KEGIATAN</p>
-          {visible.map(item => <Link href={item.href} key={item.href} className="rajaban-nav-link" aria-current={active.href === item.href ? "page" : undefined} onClick={() => setOpen(false)}>
+          {visible.map(item => <Link href={item.href} key={item.href} className="rajaban-nav-link" aria-current={active?.href === item.href ? "page" : undefined} onClick={() => setOpen(false)}>
             <NavigationIcon name={item.glyph} /><span>{item.label}</span>
           </Link>)}
         </nav>
@@ -79,17 +80,17 @@ function Navigation({ children }: { children: ReactNode }) {
       </aside>
     </> : null}
     <div className="rajaban-workspace">
-      <header className={"rajaban-topbar" + (!isLoggedIn && pathname === "/" ? " rajaban-public-hero" : "")}>
+      <header className={"rajaban-topbar" + (!isLoggedIn && page === "/" ? " rajaban-public-hero" : "")}>
         {isLoggedIn ? <>
           <div className="rajaban-topbar-heading">
             <button type="button" className="rajaban-hamburger" aria-label={open ? "Tutup menu" : "Buka menu"} aria-controls="rajaban-navigation" aria-expanded={open} onClick={() => setOpen(value => !value)}><NavigationIcon name="menu" /></button>
-            <span><small>Administrasi Kegiatan · Rajaban</small><strong>{active.label}</strong></span>
+            <span><small>Administrasi Kegiatan · Rajaban</small><strong>{active?.label ?? (page === "/masuk" ? "Masuk" : "Rajaban")}</strong></span>
           </div>
           <div className="rajaban-topbar-account"><span className="rajaban-online-dot" /><small>{user ? ROLE_LABEL[user.role] : ""}</small><span className="rajaban-avatar" title={user?.displayName}>{(user?.displayName || "P").slice(0, 1).toUpperCase()}</span></div>
         </> : <>
-          {pathname === "/" ? <div className="rajaban-public-hero-content"><div className="rajaban-public-hero-brand"><img src="/madrasah-bani-husen.png" alt="Logo Madrasah Diniyah Bani Husen" width={64} height={64}/><div><span>MADRASAH DINIYAH</span><strong>Bani Husen</strong><small>Pangandaran</small></div></div><div className="rajaban-public-hero-copy"><h1>Rajaban</h1><p>Peringatan Isra&apos; Mi&apos;raj, Haul Masyayikh dan Khotmil Qur&apos;an wal Kutub.</p></div></div> : <Brand />}
+          {page === "/" ? <div className="rajaban-public-hero-content"><div className="rajaban-public-hero-brand"><img src="/madrasah-bani-husen.png" alt="Logo Madrasah Diniyah Bani Husen" width={64} height={64}/><div><span>MADRASAH DINIYAH</span><strong>Bani Husen</strong><small>Pangandaran</small></div></div><div className="rajaban-public-hero-copy"><h1>Rajaban</h1><p>Peringatan Isra&apos; Mi&apos;raj, Haul Masyayikh dan Khotmil Qur&apos;an wal Kutub.</p></div></div> : <Brand />}
           <div className="rajaban-guest-actions">
-            <Link href="/" className="rajaban-guest-link" aria-current={pathname === "/" ? "page" : undefined}>Catatan Iuran</Link>
+            <Link href="/" className="rajaban-guest-link" aria-current={page === "/" ? "page" : undefined}>Catatan Iuran</Link>
             {!loading && <Link href="/masuk" className="btn sm"><Icon name="login" />Masuk</Link>}
           </div>
         </>}
@@ -97,10 +98,10 @@ function Navigation({ children }: { children: ReactNode }) {
       <main id="isi" className="rajaban-main">{children}</main>
       <footer className="rajaban-footer">© Madrasah Diniyah Bani Husen Pangandaran · Administrasi Rajaban</footer>
       {isLoggedIn ? <nav className="rajaban-bottom-nav" aria-label="Navigasi ponsel">
-        {visible.map(item => <Link href={item.href} key={item.href} className="rajaban-bottom-link" aria-current={active.href === item.href ? "page" : undefined} onClick={() => setOpen(false)}>
+        {visible.map(item => <Link href={item.href} key={item.href} className="rajaban-bottom-link" aria-current={active?.href === item.href ? "page" : undefined} onClick={() => setOpen(false)}>
           <span className="rajaban-bottom-icon"><NavigationIcon name={item.glyph} /></span><span>{item.label}</span>
         </Link>)}
-        <button type="button" className="rajaban-bottom-link" aria-label="Lainnya: buka semua menu" aria-controls="rajaban-navigation" aria-expanded={open} aria-current={open ? "page" : undefined} onClick={() => setOpen(value => !value)}>
+        <button type="button" className="rajaban-bottom-link" aria-label="Lainnya: buka semua menu" aria-controls="rajaban-navigation" aria-expanded={open} aria-pressed={open} onClick={() => setOpen(value => !value)}>
           <span className="rajaban-bottom-icon"><NavigationIcon name="menu" /></span><span>Lainnya</span>
         </button>
       </nav> : null}
