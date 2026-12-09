@@ -96,7 +96,7 @@ export function KhatamanBoard() {
             <>
               <div className="card">
                 <div className="table-shell" role="region" aria-label="Catatan Pembayaran Iuran Kegiatan" tabIndex={0}>
-                  <table className="data">
+                  <table className="data khataman-ledger">
                     <caption className="sr-only">Catatan Pembayaran Iuran Kegiatan</caption>
                     <thead>
                       <tr>

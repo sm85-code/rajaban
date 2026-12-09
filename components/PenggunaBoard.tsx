@@ -84,7 +84,7 @@ export function PenggunaBoard() {
       {error ? <p className="alert" role="alert">{error}</p> : null}
       <div className="card">
         <div className="table-shell" role="region" aria-label="Daftar pengguna" tabIndex={0}>
-          <table className="data">
+          <table className="data users-ledger">
             <thead>
               <tr>
                 <th className="sticky-no">No.</th>
