@@ -155,3 +155,30 @@ describe("security headers", () => {
     expect(response.headers.get("Location")).toBe("https://rajaban.banihusen.web.id/api/saya");
   });
 });
+
+describe("Khataman payment privacy", () => {
+  it.each([false, true])("returns payment fields only for authenticated requests (%s)", async (authenticated) => {
+    const token = "t".repeat(40);
+    const calls: string[] = [];
+    const bindings = {
+      ...env,
+      RAJABAN_SERVICE_TOKENS: JSON.stringify({ chatgpt: token }),
+      DB: { prepare(sql: string) {
+        calls.push(sql);
+        return { async all() { return { results: sql.includes("FROM santri") ? [
+          { id: "seed-01", nama: "A", jenis_kelamin: "L", nama_orang_tua: null, tingkat: null },
+          { id: "seed-02", nama: "B", jenis_kelamin: "P", nama_orang_tua: null, tingkat: null },
+          { id: "seed-03", nama: "C", jenis_kelamin: null, nama_orang_tua: null, tingkat: null },
+        ] : [{ id: "payment", santri_id: "seed-01", tanggal: "2026-12-01", jumlah: 100000 }] }; } };
+      } } as unknown as D1Database,
+    };
+    const fetchWorker = worker.fetch as unknown as (request: Request, bindings: typeof env) => Promise<Response>;
+    const response = await fetchWorker(new Request(ORIGIN + "/api/santri", { headers: authenticated ? { Authorization: "Bearer " + token } : {} }), bindings);
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Cache-Control")).toContain("no-store");
+    const { items } = await response.json() as { items: Record<string, unknown>[] };
+    expect(items.map(row => row.nasab)).toEqual(["BIN", "BINTI", null]);
+    for (const row of items) for (const field of ["bayar", "sisa", "keterangan", "cicilan"]) expect(field in row).toBe(authenticated);
+    expect(calls.some(sql => sql.includes("FROM cicilan"))).toBe(authenticated);
+  });
+});
