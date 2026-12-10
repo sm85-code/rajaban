@@ -12,14 +12,18 @@ import { Icon } from "./Icons";
 import { useAuth, useConfirm, useToast } from "./Providers";
 
 type Tab = "khataman" | "non";
+type PublicSantri = Pick<Santri, "id" | "nama" | "jenisKelamin" | "namaOrangTua" | "tingkat"> & { nasab: "BIN" | "BINTI" | null };
+type LedgerRow = PublicSantri | (PublicSantri & Santri);
+function hasPayments(row: LedgerRow): row is PublicSantri & Santri { return "cicilan" in row; }
 
 export function KhatamanBoard() {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
+  const showPayments = Boolean(user);
   const notify = useToast();
   const confirm = useConfirm();
   const canEdit = canEditKhataman(user?.role);
   const [tab, setTab] = useState<Tab>("khataman");
-  const [items, setItems] = useState<Santri[]>([]);
+  const [items, setItems] = useState<LedgerRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [santriForm, setSantriForm] = useState<Santri | "new" | null>(null);
@@ -28,7 +32,7 @@ export function KhatamanBoard() {
   const load = useCallback(async () => {
     setError("");
     try {
-      const data = await api<{ items: Santri[] }>("/api/santri");
+      const data = await api<{ items: LedgerRow[] }>("/api/santri");
       setItems(data.items);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Gagal memuat data.");
@@ -38,20 +42,21 @@ export function KhatamanBoard() {
   }, []);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    if (!authLoading) void load();
+  }, [load, authLoading, user]);
 
   const rows = items;
 
   const totals = useMemo(() => {
-    const known = rows.map((row) => row.sisa).filter((value): value is number => value != null);
+    const paidRows = rows.filter(hasPayments);
+    const known = paidRows.map((row) => row.sisa).filter((value): value is number => value != null);
     return {
-      bayar: rows.reduce((sum, row) => sum + row.bayar, 0),
+      bayar: paidRows.reduce((sum, row) => sum + row.bayar, 0),
       sisa: known.length ? known.reduce((sum, value) => sum + value, 0) : null,
     };
   }, [rows]);
 
-  async function removeSantri(row: Santri) {
+  async function removeSantri(row: LedgerRow) {
     const ok = await confirm({
       title: "Hapus santri?",
       description: `Hapus ${row.nama}? Cicilan yang tercatat ikut terhapus.`,
@@ -68,8 +73,8 @@ export function KhatamanBoard() {
     }
   }
 
-  const cicilan = rows.find((row) => row.id === cicilanId) ?? null;
-  const columns = canEdit ? 9 : 8;
+  const cicilan = showPayments ? rows.filter(hasPayments).find((row) => row.id === cicilanId) ?? null : null;
+  const columns = 6 + (showPayments ? 3 : 0) + (canEdit ? 1 : 0);
 
   return (
     <div className="page">
@@ -103,11 +108,10 @@ export function KhatamanBoard() {
                         <th className="sticky-no">No.</th>
                         <th className="sticky-nama">Nama</th>
                         <th>L/P</th>
+                        <th>Nasab</th>
                         <th>Nama Orang Tua</th>
                         <th>Kategori</th>
-                        <th className="num">Bayar</th>
-                        <th className="num">Sisa</th>
-                        <th>Keterangan</th>
+                        {showPayments ? <><th className="num">Bayar</th><th className="num">Sisa</th><th>Keterangan</th></> : null}
                         {canEdit ? <th>Aksi</th> : null}
                       </tr>
                     </thead>
@@ -117,8 +121,10 @@ export function KhatamanBoard() {
                           <td className="sticky-no num">{index + 1}</td>
                           <td className="sticky-nama nama">{uppercaseNama(row.nama)}</td>
                           <td>{row.jenisKelamin ?? "—"}</td>
+                          <td>{row.nasab ?? "—"}</td>
                           <td className="nama">{row.namaOrangTua ? uppercaseNama(row.namaOrangTua) : "—"}</td>
                           <td>{row.tingkat?.toLocaleUpperCase("id-ID") ?? "—"}</td>
+                          {showPayments ? hasPayments(row) ? <>
                           <td className="num">
                             {canEdit ? (
                               <button type="button" className="pay-btn" aria-label={`Input cicilan ${row.nama}`} onClick={() => setCicilanId(row.id)}>
@@ -128,10 +134,11 @@ export function KhatamanBoard() {
                           </td>
                           <td className="num">{row.sisa == null ? "—" : formatRupiah(row.sisa)}</td>
                           <td><span className={badgeClass(row.keterangan)}>{row.keterangan}</span></td>
+                          </> : <><td /><td /><td /></> : null}
                           {canEdit ? (
                             <td>
                               <div className="actions">
-                                <button type="button" className="icon-btn" title="Ubah" aria-label={`Ubah ${row.nama}`} onClick={() => setSantriForm(row)}><Icon name="pencil" /></button>
+                                <button type="button" className="icon-btn" title="Ubah" aria-label={`Ubah ${row.nama}`} onClick={() => { if (hasPayments(row)) setSantriForm(row); }}><Icon name="pencil" /></button>
                                 <button type="button" className="icon-btn danger" title="Hapus" aria-label={`Hapus ${row.nama}`} onClick={() => void removeSantri(row)}><Icon name="trash" /></button>
                               </div>
                             </td>
@@ -146,11 +153,12 @@ export function KhatamanBoard() {
                         </tr>
                       ) : null}
                     </tbody>
-                    {rows.length ? (
+                    {showPayments && rows.length ? (
                       <tfoot>
                         <tr>
                           <td className="sticky-no" />
                           <td className="sticky-nama">TOTAL</td>
+                          <td />
                           <td />
                           <td />
                           <td />
@@ -168,7 +176,7 @@ export function KhatamanBoard() {
           )}
         </section>
       )}
-      {santriForm ? (
+      {canEdit && santriForm ? (
         <SantriDialog
           santri={santriForm === "new" ? null : santriForm}
           onClose={() => setSantriForm(null)}

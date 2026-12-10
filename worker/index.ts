@@ -140,7 +140,7 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
   if (method === "GET" && path === "/api/saya") return json({ user: await publicUser(request, env) });
   if (method === "POST" && path === "/api/masuk") return login(request, env);
   if (method === "POST" && path === "/api/keluar") return logout(request, env);
-  if (method === "GET" && path === "/api/santri") return json({ items: await listSantri(env) });
+  if (method === "GET" && path === "/api/santri") return json({ items: await listSantri(env, Boolean(await currentUser(request, env))) });
   if (method === "GET" && path === "/api/non-khataman") return json({ items: await listNonKhataman(env) });
   if (path === "/api/anggaran-realisasi" && method === "GET") return getAnggaranRealisasi(request, env);
   if (path === "/api/anggaran-realisasi" && method === "PUT") return saveAnggaranRealisasi(request, env);
@@ -295,10 +295,18 @@ async function deleteNonKhatamanPayment(request: Request, env: Env, id: string):
   return json({ ok: true });
 }
 
-async function listSantri(env: Env) {
+async function listSantri(env: Env, includePayments: boolean) {
   const santri = await env.DB.prepare(
     "SELECT id, nama, jenis_kelamin, nama_orang_tua, tingkat FROM santri ORDER BY urutan, id",
   ).all<{ id: string; nama: string; jenis_kelamin: JenisKelamin | null; nama_orang_tua: string | null; tingkat: Tingkat | null }>();
+  if (!includePayments) return santri.results.map((row) => ({
+    id: row.id,
+    nama: uppercaseNama(row.nama),
+    jenisKelamin: row.jenis_kelamin,
+    namaOrangTua: row.nama_orang_tua ? uppercaseNama(row.nama_orang_tua) : null,
+    tingkat: row.tingkat,
+    nasab: row.jenis_kelamin === "L" ? "BIN" : row.jenis_kelamin === "P" ? "BINTI" : null,
+  }));
   const cicilan = await env.DB.prepare(
     "SELECT id, santri_id, tanggal, jumlah FROM cicilan ORDER BY tanggal, created_at, id",
   ).all<{ id: string; santri_id: string; tanggal: string; jumlah: number }>();
@@ -320,6 +328,7 @@ async function listSantri(env: Env) {
       jenisKelamin: row.jenis_kelamin,
       namaOrangTua: row.nama_orang_tua ? uppercaseNama(row.nama_orang_tua) : null,
       tingkat: row.tingkat,
+      nasab: row.jenis_kelamin === "L" ? "BIN" : row.jenis_kelamin === "P" ? "BINTI" : null,
       bayar: hasil.bayar,
       sisa: hasil.sisa,
       keterangan: hasil.keterangan,
