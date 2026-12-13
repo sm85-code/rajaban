@@ -3,50 +3,50 @@ import { hitungIuran } from "./iuran";
 import { formatRupiah } from "./uang";
 
 describe("hitungIuran", () => {
-  it("laki-laki tanpa pembayaran berstatus Belum Bayar dengan sisa 410.000", () => {
+  it("laki-laki tanpa pembayaran berstatus Belum Bayar dengan sisa 465.000", () => {
     expect(hitungIuran("L", [])).toEqual({
-      tarif: 410_000,
+      tarif: 465_000,
       bayar: 0,
-      sisa: 410_000,
+      sisa: 465_000,
       keterangan: "Belum Bayar",
     });
   });
 
-  it("perempuan tanpa pembayaran berstatus Belum Bayar dengan sisa 510.000", () => {
+  it("perempuan tanpa pembayaran berstatus Belum Bayar dengan sisa 565.000", () => {
     expect(hitungIuran("P", [])).toEqual({
-      tarif: 510_000,
+      tarif: 565_000,
       bayar: 0,
-      sisa: 510_000,
+      sisa: 565_000,
       keterangan: "Belum Bayar",
     });
   });
 
   it("satu cicilan laki-laki mengurangi sisa dan berstatus Sudah Mencicil", () => {
     expect(hitungIuran("L", [200_000])).toEqual({
-      tarif: 410_000,
+      tarif: 465_000,
       bayar: 200_000,
-      sisa: 210_000,
+      sisa: 265_000,
       keterangan: "Sudah Mencicil",
     });
   });
 
   it("beberapa cicilan perempuan dijumlahkan sebagai Bayar", () => {
     expect(hitungIuran("P", [200_000, 50_000, 10_000])).toEqual({
-      tarif: 510_000,
+      tarif: 565_000,
       bayar: 260_000,
-      sisa: 250_000,
+      sisa: 305_000,
       keterangan: "Sudah Mencicil",
     });
   });
 
   it("sisa nol berstatus Sudah Lunas", () => {
-    expect(hitungIuran("L", [200_000, 210_000])).toEqual({
-      tarif: 410_000,
-      bayar: 410_000,
+    expect(hitungIuran("L", [200_000, 210_000, 55_000])).toEqual({
+      tarif: 465_000,
+      bayar: 465_000,
       sisa: 0,
       keterangan: "Sudah Lunas",
     });
-    expect(hitungIuran("P", [510_000])).toMatchObject({
+    expect(hitungIuran("P", [510_000, 55_000])).toMatchObject({
       sisa: 0,
       keterangan: "Sudah Lunas",
     });
@@ -54,9 +54,9 @@ describe("hitungIuran", () => {
 
   it("bayar di atas tarif menghasilkan sisa negatif dan Sudah Mencicil", () => {
     expect(hitungIuran("L", [500_000])).toEqual({
-      tarif: 410_000,
+      tarif: 465_000,
       bayar: 500_000,
-      sisa: -90_000,
+      sisa: -35_000,
       keterangan: "Sudah Mencicil",
     });
   });

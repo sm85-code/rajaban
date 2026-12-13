@@ -1,6 +1,6 @@
 export const TARIF_IURAN = {
-  L: 410_000,
-  P: 510_000,
+  L: 465_000,
+  P: 565_000,
 } as const;
 
 export type JenisKelamin = keyof typeof TARIF_IURAN;
