@@ -22,6 +22,7 @@ function mockEnv(role?: "admin" | "bendahara_khataman" | "bendahara_non_khataman
           if (sql.includes("FROM non_khataman_santri")) return { results: [
             { id: "non-slot-01", urutan: 1, nama: null, jenjang: null }, { id: "non-slot-02", urutan: 2, nama: "A", jenjang: "ULA" },
           ] };
+          if (sql.includes("FROM non_khataman_cicilan")) return { results: [{ id: "payment-1", santri_id: "non-slot-02", tanggal: "2026-12-01", jumlah: 10_000 }] };
           return { results: [] };
         },
         async run() { calls.push({ sql, args: statement.args }); return { success: true }; },
@@ -30,24 +31,34 @@ function mockEnv(role?: "admin" | "bendahara_khataman" | "bendahara_non_khataman
     },
     async batch(statements: unknown[]) { return Promise.all(statements.map((s) => (s as { run: () => Promise<unknown> }).run())); },
   } as unknown as D1Database;
-  return { calls, env: { DB: db, ASSETS: { fetch: () => Promise.resolve(new Response("asset")) } } };
+  return { calls, env: { DB: db, ASSETS: { fetch: () => Promise.resolve(new Response("asset")) }, RAJABAN_SERVICE_TOKENS: JSON.stringify({ test: "t".repeat(40) }) } };
 }
-async function send(env: ReturnType<typeof mockEnv>["env"], path: string, method = "GET", body?: object) {
+async function send(env: ReturnType<typeof mockEnv>["env"], path: string, method = "GET", body?: object, authenticated = false) {
   const headers: Record<string, string> = { Origin: ORIGIN };
+  if (authenticated) headers.Authorization = `Bearer ${"t".repeat(40)}`;
   if (body) headers["Content-Type"] = "application/json";
   const fetcher = worker.fetch as unknown as (request: Request, bindings: typeof env) => Promise<Response>;
   const response = await fetcher(new Request(ORIGIN + path, { method, headers, ...(body ? { body: JSON.stringify(body) } : {}) }), env);
   return { status: response.status, body: await response.json() as Record<string, unknown> };
 }
 describe("Non-Khataman endpoints", () => {
-  it("lists empty slots separately without charging them", async () => {
-    const { env } = mockEnv();
+  it("returns only participant identity fields to anonymous visitors, without querying payments", async () => {
+    const { env, calls } = mockEnv();
     const { status, body } = await send(env, "/api/non-khataman");
     expect(status).toBe(200);
-    const rows = body.items as { nama: string | null; jenjang: string | null; sisa: number | null }[];
-    expect(rows).toHaveLength(2);
-    expect(rows[0]).toMatchObject({ nama: null, sisa: null });
-    expect(rows[1]).toMatchObject({ nama: "A", jenjang: "ULA", sisa: 50_000 });
+    expect(body.items).toEqual([
+      { id: "non-slot-01", urutan: 1, nama: null, jenjang: null },
+      { id: "non-slot-02", urutan: 2, nama: "A", jenjang: "ULA" },
+    ]);
+    expect(calls.some(call => call.sql.includes("non_khataman_cicilan"))).toBe(false);
+  });
+  it("preserves complete payment records for authenticated requests", async () => {
+    const { env } = mockEnv();
+    const { status, body } = await send(env, "/api/non-khataman", "GET", undefined, true);
+    expect(status).toBe(200);
+    const rows = body.items as Record<string, unknown>[];
+    expect(rows[0]).toMatchObject({ nama: null, bayar: 0, sisa: null, cicilan: [] });
+    expect(rows[1]).toMatchObject({ nama: "A", jenjang: "ULA", bayar: 10_000, sisa: 40_000, keterangan: "Sudah Mencicil", cicilan: [{ id: "payment-1", tanggal: "2026-12-01", jumlah: 10_000 }] });
   });
   it("prevents unauthenticated edits", async () => {
     const { env } = mockEnv();
