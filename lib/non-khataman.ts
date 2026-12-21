@@ -2,10 +2,10 @@ export const TARIF_NON_KHATAMAN = 50_000;
 
 /** Show at least 20 slots, never hide registered santri or existing payments. */
 export const DEFAULT_NON_KHATAMAN_ROWS = 20;
-export function visibleNonKhatamanRows<T extends { nama: string | null; jenjang: string | null; cicilan: readonly unknown[] }>(
+export function visibleNonKhatamanRows<T extends { nama: string | null; jenjang: string | null; cicilan?: readonly unknown[] }>(
   items: readonly T[], limit = DEFAULT_NON_KHATAMAN_ROWS,
 ): T[] {
-  const hasData = (row: T) => Boolean(row.nama || row.jenjang || row.cicilan.length);
+  const hasData = (row: T) => Boolean(row.nama || row.jenjang || row.cicilan?.length);
   let blanks = Math.max(0, limit - items.filter(hasData).length);
   return items.filter(row => {
     if (hasData(row)) return true;

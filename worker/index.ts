@@ -141,7 +141,7 @@ async function handleApi(request: Request, env: Env, url: URL): Promise<Response
   if (method === "POST" && path === "/api/masuk") return login(request, env);
   if (method === "POST" && path === "/api/keluar") return logout(request, env);
   if (method === "GET" && path === "/api/santri") return json({ items: await listSantri(env, Boolean(await currentUser(request, env))) });
-  if (method === "GET" && path === "/api/non-khataman") return json({ items: await listNonKhataman(env) });
+  if (method === "GET" && path === "/api/non-khataman") return json({ items: await listNonKhataman(env, Boolean(await currentUser(request, env))) });
   if (path === "/api/anggaran-realisasi" && method === "GET") return getAnggaranRealisasi(request, env);
   if (path === "/api/anggaran-realisasi" && method === "PUT") return saveAnggaranRealisasi(request, env);
 
@@ -195,10 +195,11 @@ async function saveAnggaranRealisasi(request: Request, env: Env): Promise<Respon
   return json({ok:true});
 }
 
-async function listNonKhataman(env: Env) {
+async function listNonKhataman(env: Env, includePayments: boolean) {
   const students = await env.DB.prepare(
     "SELECT id, nama, jenjang, urutan FROM non_khataman_santri ORDER BY urutan, id",
   ).all<{ id: string; nama: string | null; jenjang: "ULA" | "WUSTHO" | null; urutan: number }>();
+  if (!includePayments) return students.results.map((row) => ({ id: row.id, urutan: row.urutan, nama: row.nama == null ? null : uppercaseNama(row.nama), jenjang: row.jenjang ?? null }));
   const payments = await env.DB.prepare(
     "SELECT id, santri_id, tanggal, jumlah FROM non_khataman_cicilan ORDER BY tanggal, created_at, id",
   ).all<{ id: string; santri_id: string; tanggal: string; jumlah: number }>();
