@@ -88,6 +88,20 @@
  .rajaban-layout .rajaban-main table.data.users-ledger .icon-btn{flex:none;width:40px;height:40px;min-width:40px;min-height:40px}
  .rajaban-layout .rajaban-main table.data.khataman-ledger :is(th,td):nth-child(3){width:3.15rem;min-width:3.15rem;max-width:3.15rem;text-align:center;padding-inline:.3rem!important}
  .rajaban-layout .rajaban-main table.data:is(.non-khataman-ledger,.khataman-ledger) .pay-btn,.rajaban-layout .rajaban-main table.data:is(.non-khataman-ledger,.khataman-ledger) .badge{white-space:nowrap;max-width:none}
+ /* Public Non-Khataman has only three columns: fit the viewport,
+    reserve room for jenjang, and wrap long names. */
+ .rajaban-layout .rajaban-main table.data.non-khataman-ledger.is-public-ledger {
+   table-layout:fixed!important;width:100%!important;min-width:0;max-width:100%!important;
+ }
+ .rajaban-layout .rajaban-main table.data.non-khataman-ledger.is-public-ledger :is(th,td).sticky-nama {
+   width:auto;min-width:0;max-width:none;white-space:normal;overflow-wrap:anywhere;
+ }
+ .rajaban-layout .rajaban-main table.data.non-khataman-ledger.is-public-ledger :is(th,td):nth-child(3) {
+   width:5.75rem;min-width:0;max-width:5.75rem;padding-inline:.35rem!important;text-align:center;
+ }
+ .rajaban-layout .rajaban-main table.data.non-khataman-ledger.is-public-ledger :is(th,td).sticky-no {
+   width:2.5rem;min-width:2.5rem;max-width:2.5rem;
+ }
  /* Spreadsheet controls retain cell geometry; show outlines only on focus. */
  .rajaban-layout .rajaban-main .finance-page table.data :is(input.finance-input,select.finance-select){border:1px solid transparent!important;background:transparent!important;box-shadow:none!important}
  .rajaban-layout .rajaban-main .finance-page table.data :is(input.finance-input,select.finance-select):enabled:hover:not(:focus){border-color:transparent!important;background:transparent!important}
