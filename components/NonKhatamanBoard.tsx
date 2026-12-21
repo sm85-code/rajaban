@@ -121,7 +121,7 @@ export function NonKhatamanBoard() {
         <>
           <div className="card">
             <div className="table-shell" role="region" aria-label={showPayments ? "Catatan pembayaran Non-Khataman" : "Data santri Non-Khataman"} tabIndex={0}>
-              <table className="data non-khataman-ledger">
+              <table className={`data non-khataman-ledger${showPayments ? "" : " is-public-ledger"}`}>
                 <caption className="sr-only">{showPayments ? "Catatan pembayaran iuran santri Non-Khataman" : "Data santri Non-Khataman"}</caption>
                 <thead>
                   <tr>
